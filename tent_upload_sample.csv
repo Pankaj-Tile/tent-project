@@ -1,0 +1,9 @@
+tentNumber,tentType,pricePerNight,maxOccupancy,amenities,availabilityStatus,location
+T101,FAMILY,3500,3,"AC, WiFi, TV",AVAILABLE,"North Wing"
+T102,BASIC,2000,2,"AC, WiFi",AVAILABLE,"South Wing"
+T103,LUXURY,5000,4,"AC, WiFi, TV, Mini Bar, Balcony",AVAILABLE,"East Wing"
+T104,GLAMPING,7500,6,"AC, WiFi, TV, Mini Bar, Balcony, Jacuzzi, Kitchen",AVAILABLE,"West Wing"
+T105,BASIC,1800,2,"AC, WiFi",AVAILABLE,"Main Area"
+T106,FAMILY,3200,4,"AC, WiFi, TV, Kitchenette",AVAILABLE,"North Wing"
+T107,LUXURY,5500,5,"AC, WiFi, TV, Mini Bar, Balcony, Hot Tub",AVAILABLE,"Premium Section"
+T108,GLAMPING,8000,8,"AC, WiFi, TV, Mini Bar, Balcony, Jacuzzi, Kitchen, Private Pool",AVAILABLE,"VIP Area"

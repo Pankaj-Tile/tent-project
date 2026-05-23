@@ -1,0 +1,280 @@
+<app-navbar></app-navbar>
+
+<div class="booking-management-container">
+  <div class="container">
+    <div class="page-header">
+      <h1>Booking Management</h1>
+      <div class="header-actions">
+        <button class="btn-filter" (click)="toggleFilters()">
+          <span class="material-icons">search</span> {{ showFilters ? 'Hide Filters' : 'Show Filters' }}
+        </button>
+      </div>
+    </div>
+
+    <div *ngIf="successMessage" class="success-alert">{{ successMessage }}</div>
+    <div *ngIf="errorMessage" class="error-alert">{{ errorMessage }}</div>
+
+    <!-- Filter Panel -->
+    <div class="filter-panel" *ngIf="showFilters">
+      <h3><span class="material-icons">filter_list</span> Search & Filter Bookings</h3>
+      <div class="filter-grid">
+        <div class="filter-item">
+          <label>Search (Tent)</label>
+          <input 
+            type="text" 
+            [(ngModel)]="searchTerm" 
+            placeholder="e.g. T101"
+            class="filter-input"
+          />
+        </div>
+
+        <div class="filter-item">
+          <label>Status</label>
+          <select [(ngModel)]="filterStatus" class="filter-select">
+            <option value="">All Statuses</option>
+            <option *ngFor="let status of statuses" [value]="status">{{ status }}</option>
+          </select>
+        </div>
+
+        <div class="filter-item">
+          <label>Tent Type</label>
+          <select [(ngModel)]="filterTentType" class="filter-select">
+            <option value="">All Types</option>
+            <option *ngFor="let type of tentTypes" [value]="type">{{ type }}</option>
+          </select>
+        </div>
+
+        <div class="filter-item">
+          <label>Check-in From</label>
+          <input 
+            type="date" 
+            [(ngModel)]="filterStartDate" 
+            class="filter-input"
+          />
+          <small>Bookings starting on or after this date</small>
+        </div>
+
+        <div class="filter-item">
+          <label>Check-out To</label>
+          <input 
+            type="date" 
+            [(ngModel)]="filterEndDate" 
+            class="filter-input"
+          />
+          <small>Bookings ending on or before this date</small>
+        </div>
+      </div>
+
+      <div class="filter-actions">
+        <button class="btn-apply" (click)="applyFilters()">Apply Filters</button>
+        <button class="btn-clear" (click)="clearFilters()">Clear All</button>
+      </div>
+    </div>
+
+    <div *ngIf="loading && bookings.length === 0" class="loading">Loading bookings...</div>
+
+    <div *ngIf="!loading || bookings.length > 0" class="table-container">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th (click)="sortBy('bookingId')" class="sortable">
+              Booking ID <span class="sort-icon">{{ getSortIcon('bookingId') }}</span>
+            </th>
+            <th (click)="sortBy('username')" class="sortable">
+              Customer <span class="sort-icon">{{ getSortIcon('username') }}</span>
+            </th>
+            <th (click)="sortBy('tentNumber')" class="sortable">
+              Tent <span class="sort-icon">{{ getSortIcon('tentNumber') }}</span>
+            </th>
+            <th>Location</th>
+            <th (click)="sortBy('checkInDate')" class="sortable">
+              Check-in <span class="sort-icon">{{ getSortIcon('checkInDate') }}</span>
+            </th>
+            <th (click)="sortBy('checkOutDate')" class="sortable">
+              Check-out <span class="sort-icon">{{ getSortIcon('checkOutDate') }}</span>
+            </th>
+            <th>Guests</th>
+            <th (click)="sortBy('totalCost')" class="sortable">
+              Total Cost <span class="sort-icon">{{ getSortIcon('totalCost') }}</span>
+            </th>
+            <th (click)="sortBy('status')" class="sortable">
+              Status <span class="sort-icon">{{ getSortIcon('status') }}</span>
+            </th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let booking of bookings">
+            <td><strong>#{{ booking.bookingId }}</strong></td>
+            <td>{{ booking.username }}</td>
+            <td>{{ booking.tentType }} - {{ booking.tentNumber }}</td>
+            <td>{{ booking.tentLocation || 'Main Area' }}</td>
+            <td>{{ booking.checkInDate | date:'dd MMM yyyy' }}</td>
+            <td>{{ booking.checkOutDate | date:'dd MMM yyyy' }}</td>
+            <td>{{ booking.adults }}A, {{ booking.children }}C</td>
+            <td>₹{{ booking.totalCost.toFixed(2) }}</td>
+            <td>
+              <span class="status-badge" [ngClass]="getStatusClass(booking.status)">
+                {{ booking.status }}
+              </span>
+            </td>
+            <td class="actions">
+              <div class="action-buttons">
+                <select 
+                  class="status-select" 
+                  [value]="booking.status"
+                  (change)="updateStatus(booking.bookingId, $any($event.target).value)"
+                  [disabled]="booking.status === 'CANCELLED'"
+                >
+                  <option *ngFor="let status of statuses" [value]="status">{{ status }}</option>
+                </select>
+                <button 
+                  class="btn-edit" 
+                  (click)="openEditModal(booking)" 
+                  title="Edit Booking"
+                  [disabled]="!canEdit(booking)"
+                >
+                  <span class="material-icons">edit</span>
+                </button>
+                <button 
+                  class="btn-cancel" 
+                  (click)="cancelBooking(booking.bookingId, booking.status)" 
+                  title="Cancel Booking"
+                  [disabled]="!canCancel(booking)"
+                >
+                  <span class="material-icons">cancel</span>
+                </button>
+                <button 
+                  class="btn-delete" 
+                  (click)="deleteBooking(booking.bookingId)" 
+                  title="Delete Booking"
+                >
+                  <span class="material-icons">delete</span>
+                </button>
+              </div>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div *ngIf="bookings.length === 0 && !loading" class="no-data">
+        <p>No bookings found</p>
+      </div>
+    </div>
+
+    <div class="pagination" *ngIf="totalPages > 1">
+      <button (click)="previousPage()" [disabled]="currentPage === 0">Previous</button>
+      <span>Page {{ currentPage + 1 }} of {{ totalPages }}</span>
+      <button (click)="nextPage()" [disabled]="currentPage >= totalPages - 1">Next</button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Booking Modal -->
+<div class="modal-overlay" *ngIf="showEditModal" (click)="closeEditModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Edit Booking</h2>
+      <button class="btn-close" (click)="closeEditModal()">✕</button>
+    </div>
+
+    <div *ngIf="editingBooking" class="booking-info">
+      <p><strong>Booking ID:</strong> #{{ editingBooking.bookingId }}</p>
+      <p><strong>Customer:</strong> {{ editingBooking.username }}</p>
+      <p><strong>Current Tent:</strong> {{ editingBooking.tentType }} - {{ editingBooking.tentNumber }}</p>
+    </div>
+
+    <form [formGroup]="editForm" (ngSubmit)="saveBooking()">
+      <div class="form-group">
+        <label>Assign Tent<span class="required">*</span></label>
+        <select formControlName="tentId" (change)="onTentChange()">
+          <option value="">Select a tent</option>
+          <option *ngFor="let tent of tents" [value]="tent.tentId">
+            {{ tent.tentType }} - {{ tent.tentNumber }} (₹{{ tent.pricePerNight }}/night, Max: {{ tent.maxOccupancy }} guests)
+          </option>
+        </select>
+        <small>Select a different tent to reassign this booking</small>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Check-in Date<span class="required">*</span></label>
+          <app-custom-datepicker 
+            formControlName="checkIn" 
+            [minDate]="minDate"
+            [maxDate]="maxDate"
+            [disabledDates]="tentDisabledDatesCheckIn"
+          ></app-custom-datepicker>
+        </div>
+
+        <div class="form-group">
+          <label>Check-out Date<span class="required">*</span></label>
+          <app-custom-datepicker 
+            formControlName="checkOut" 
+            [minDate]="minDate"
+            [maxDate]="maxDate"
+            [disabledDates]="tentDisabledDatesCheckOut"
+          ></app-custom-datepicker>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Adults<span class="required">*</span></label>
+          <input type="number" formControlName="adults" min="1" />
+        </div>
+
+        <div class="form-group">
+          <label>Children</label>
+          <input type="number" formControlName="children" min="0" />
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" (click)="closeEditModal()">Cancel</button>
+        <button type="submit" class="btn-primary" [disabled]="editForm.invalid || loading">
+          {{ loading ? 'Saving...' : 'Save Changes' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+
+<!-- Delete Confirmation Modal -->
+<div class="modal-overlay" *ngIf="showDeleteConfirmModal" (click)="closeDeleteConfirmModal()">
+  <div class="modal-content confirm-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Confirm Delete</h2>
+      <button class="btn-close" (click)="closeDeleteConfirmModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p>Are you sure you want to permanently delete this booking?</p>
+      <p class="warning-text">This action cannot be undone.</p>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn-secondary" (click)="closeDeleteConfirmModal()">Cancel</button>
+      <button type="button" class="btn-danger" (click)="confirmDelete()">Delete</button>
+    </div>
+  </div>
+</div>
+
+<!-- Status Update Confirmation Modal -->
+<div class="modal-overlay" *ngIf="showStatusConfirmModal" (click)="closeStatusConfirmModal()">
+  <div class="modal-content confirm-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Confirm Status Change</h2>
+      <button class="btn-close" (click)="closeStatusConfirmModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p>Are you sure you want to change the booking status to <strong>{{ newStatus }}</strong>?</p>
+      <p class="info-text" *ngIf="newStatus === 'CHECKED_IN'">This will mark the guest as checked in.</p>
+      <p class="info-text" *ngIf="newStatus === 'CHECKED_OUT'">This will mark the guest as checked out.</p>
+      <p class="info-text" *ngIf="newStatus === 'CANCELLED'">This will cancel the booking.</p>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn-secondary" (click)="closeStatusConfirmModal()">Cancel</button>
+      <button type="button" class="btn-primary" (click)="confirmStatusUpdate()">Confirm</button>
+    </div>
+  </div>
+</div>

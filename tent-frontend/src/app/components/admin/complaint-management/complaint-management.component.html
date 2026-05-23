@@ -1,0 +1,149 @@
+<app-navbar></app-navbar>
+
+<div class="complaints-container">
+  <div class="container">
+    <h1>Complaint Management</h1>
+
+    <div *ngIf="successMessage" class="success-alert">{{ successMessage }}</div>
+    <div *ngIf="errorMessage" class="error-alert">{{ errorMessage }}</div>
+
+    <div *ngIf="loading" class="loading">Loading complaints...</div>
+
+    <div *ngIf="!loading && complaints.length > 0" class="complaints-list">
+      <div *ngFor="let complaint of complaints" class="complaint-card">
+        <div class="complaint-header">
+          <div>
+            <h3>{{ complaint.title }}</h3>
+            <p class="complaint-id">Complaint #{{ complaint.complaintId }} | Category: {{ complaint.category }}</p>
+          </div>
+          <span class="status-badge" [ngClass]="getStatusClass(complaint.status)">
+            {{ complaint.status }}
+          </span>
+        </div>
+
+        <div class="complaint-details">
+          <div class="detail-row">
+            <span class="label">Customer:</span>
+            <span class="value">{{ complaint.username }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="label">Booking ID:</span>
+            <span class="value">#{{ complaint.bookingId }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="label">Submitted:</span>
+            <span class="value">{{ complaint.submissionDate | date:'dd MMM yyyy, hh:mm a' }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="label">Assigned Staff:</span>
+            <span class="value">{{ complaint.assignedStaffName || 'Not Assigned' }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="label">Priority:</span>
+            <span class="value" [ngClass]="getPriorityClass(complaint.priorityLevel)">
+              {{ complaint.priorityLevel || 'Not Set' }}
+            </span>
+          </div>
+        </div>
+
+        <div class="complaint-description">
+          <p class="label">Description:</p>
+          <p class="description-text">{{ complaint.description }}</p>
+        </div>
+
+        <div *ngIf="complaint.resolutionNotes" class="resolution-notes">
+          <p class="label">Resolution Notes:</p>
+          <p class="notes-text">{{ complaint.resolutionNotes }}</p>
+        </div>
+
+        <div class="complaint-actions">
+          <button 
+            class="btn-assign" 
+            (click)="openAssignModal(complaint)"
+            *ngIf="complaint.status !== 'CLOSED'"
+          >
+            <span class="material-icons">{{ complaint.assignedStaffName ? 'sync' : 'person_add' }}</span>
+            {{ complaint.assignedStaffName ? 'Reassign Staff' : 'Assign Staff' }}
+          </button>
+          <button 
+            class="btn-priority" 
+            (click)="openPriorityModal(complaint)"
+            *ngIf="complaint.status !== 'CLOSED'"
+          >
+            <span class="material-icons">flag</span>
+            Set Priority
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="!loading && complaints.length === 0" class="no-complaints">
+      <div class="no-complaints-icon">📢</div>
+      <h3>No complaints found</h3>
+      <p>There are no complaints to display</p>
+    </div>
+  </div>
+</div>
+
+<!-- Assign Staff Modal -->
+<div *ngIf="showAssignModal" class="modal-overlay" (click)="closeAssignModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Assign Staff to Complaint</h2>
+      <button class="close-btn" (click)="closeAssignModal()">×</button>
+    </div>
+    
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Select Staff Member</label>
+        <select [(ngModel)]="selectedStaffId" class="form-control">
+          <option [ngValue]="null">-- Select Staff --</option>
+          <option *ngFor="let staff of staffList" [ngValue]="staff.id">
+            {{ staff.name }} ({{ staff.username }})
+          </option>
+        </select>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn-cancel" (click)="closeAssignModal()">
+        Cancel
+      </button>
+      <button type="button" class="btn-submit" (click)="assignStaff()" [disabled]="!selectedStaffId || loading">
+        {{ loading ? 'Assigning...' : 'Assign Staff' }}
+      </button>
+    </div>
+  </div>
+</div>
+
+
+<!-- Set Priority Modal -->
+<div *ngIf="showPriorityModal" class="modal-overlay" (click)="closePriorityModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Set Priority Level</h2>
+      <button class="close-btn" (click)="closePriorityModal()">×</button>
+    </div>
+    
+    <div class="modal-body">
+      <div class="form-group">
+        <label>Select Priority Level</label>
+        <select [(ngModel)]="selectedPriority" class="form-control">
+          <option value="">-- Select Priority --</option>
+          <option *ngFor="let priority of priorityLevels" [value]="priority">
+            {{ priority }}
+          </option>
+        </select>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn-cancel" (click)="closePriorityModal()">
+        Cancel
+      </button>
+      <button type="button" class="btn-submit" (click)="setPriority()" [disabled]="!selectedPriority || loading">
+        Set Priority
+      </button>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,173 @@
+<app-navbar></app-navbar>
+
+<div class="home-page">
+  <!-- Hero Section -->
+  <section id="home" class="hero-section">
+    <div class="hero-content">
+      <div class="hero-text">
+        <p class="luxury-label">Adventure Awaits</p>
+        <h1>Camping experience for every moment rich in nature</h1>
+        <p class="hero-description">
+          Every moment feels like the first time in nature. Enjoy the best camping experience of your life.
+        </p>
+        <button class="btn-book" routerLink="/search-tents">Search Tents</button>
+      </div>
+      <div class="hero-image">
+        <img src="assets/images/landing/hero-tent.jpg" alt="Camping Adventure" />
+      </div>
+    </div>
+  </section>
+
+  <!-- Facilities Section -->
+  <section id="facilities" class="facilities-section">
+    <h2>Our Facilities</h2>
+    <p class="section-subtitle">We offer modern camping facilities for your comfort</p>
+    
+    <div class="facilities-grid">
+      <div class="facility-card">
+        <div class="facility-icon"><span class="material-icons">local_fire_department</span></div>
+        <h3>Fire Pit</h3>
+      </div>
+      <div class="facility-card">
+        <div class="facility-icon"><span class="material-icons">wifi</span></div>
+        <h3>WiFi</h3>
+      </div>
+      <div class="facility-card">
+        <div class="facility-icon"><span class="material-icons">restaurant</span></div>
+        <h3>BBQ Area</h3>
+      </div>
+      <div class="facility-card">
+        <div class="facility-icon"><span class="material-icons">hiking</span></div>
+        <h3>Hiking Trails</h3>
+      </div>
+      <div class="facility-card">
+        <div class="facility-icon"><span class="material-icons">nightlight</span></div>
+        <h3>Stargazing</h3>
+      </div>
+      <div class="facility-card">
+        <div class="facility-icon"><span class="material-icons">lightbulb</span></div>
+        <h3>24/7 Light</h3>
+      </div>
+      <div class="facility-card">
+        <div class="facility-icon"><span class="material-icons">shower</span></div>
+        <h3>Shower Facilities</h3>
+      </div>
+      <div class="facility-card">
+        <div class="facility-icon"><span class="material-icons">local_parking</span></div>
+        <h3>Parking Space</h3>
+      </div>
+    </div>
+  </section>
+
+  <!-- Tents Section -->
+  <section id="tents" class="rooms-section">
+    <h2>Our Tents</h2>
+    <p class="section-subtitle">All tents are designed for your comfort in nature</p>
+    
+    <div class="rooms-grid">
+      <div class="room-card" routerLink="/search-tents">
+        <div class="room-image">
+          <img src="assets/images/tents/basic-1.jpg" alt="Basic Tent" />
+          <span class="room-badge">₹2000/night</span>
+        </div>
+        <div class="room-info">
+          <h3>Basic Tent</h3>
+          <p>Cozy and comfortable tents with all basic camping amenities</p>
+        </div>
+      </div>
+      
+      <div class="room-card" routerLink="/search-tents">
+        <div class="room-image">
+          <img src="assets/images/tents/family-1.jpg" alt="Family Tent" />
+          <span class="room-badge">₹3500/night</span>
+        </div>
+        <div class="room-info">
+          <h3>Family Tent</h3>
+          <p>Spacious tents perfect for families with premium camping gear</p>
+        </div>
+      </div>
+      
+      <div class="room-card" routerLink="/search-tents">
+        <div class="room-image">
+          <img src="assets/images/tents/luxury-1.jpg" alt="Luxury Tent" />
+          <span class="room-badge">₹5000/night</span>
+        </div>
+        <div class="room-info">
+          <h3>Luxury Tent</h3>
+          <p>Premium glamping experience with luxury amenities</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Stats Section -->
+  <section class="stats-section">
+    <h2>Trusted by Millions Across India</h2>
+    
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon"><span class="material-icons">star</span></div>
+        <h3>4.5+</h3>
+        <p>Ratings</p>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon"><span class="material-icons">sentiment_satisfied_alt</span></div>
+        <h3>1M+</h3>
+        <p>Happy Customers</p>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon"><span class="material-icons">event_note</span></div>
+        <h3>10M+</h3>
+        <p>Bookings Completed</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer id="contact" class="footer">
+    <div class="footer-content">
+      <div class="footer-brand">
+        <div class="logo">
+          <span class="logo-icon">⛺</span>
+          <span class="logo-text">AuroraHeights</span>
+        </div>
+        <p class="footer-tagline">Experience adventure like never before</p>
+      </div>
+      
+      <div class="footer-links">
+        <div class="footer-column">
+          <h4>Quick links</h4>
+          <ul>
+            <li><a routerLink="/home">Home</a></li>
+            <li><a routerLink="/search-tents">Search Tents</a></li>
+            <li><a routerLink="/my-bookings">My Bookings</a></li>
+            <li><a routerLink="/profile">Profile</a></li>
+          </ul>
+        </div>
+        
+        <div class="footer-column">
+          <h4>Support</h4>
+          <ul>
+            <li><a routerLink="/complaints">Contact</a></li>
+            <li><a href="#">FAQ</a></li>
+            <li><a href="#">Terms</a></li>
+            <li><a href="#">Privacy</a></li>
+          </ul>
+        </div>
+        
+        <div class="footer-column">
+          <h4>Contact</h4>
+          <ul>
+            <li><span class="material-icons">email</span> info&#64;auroraheights.com</li>
+            <li><span class="material-icons">phone</span> +91 1234567890</li>
+            <li><span class="material-icons">location_on</span> Mumbai, India</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+    
+    <div class="footer-bottom">
+      <p>&copy; 2026 AuroraHeights. All rights reserved.</p>
+    </div>
+  </footer>
+</div>

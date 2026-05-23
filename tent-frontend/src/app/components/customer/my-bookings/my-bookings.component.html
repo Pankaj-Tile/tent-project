@@ -1,0 +1,215 @@
+<app-navbar></app-navbar>
+
+<div class="bookings-container">
+  <div class="container">
+    <h1>My Bookings</h1>
+
+    <div *ngIf="successMessage" class="success-alert">{{ successMessage }}</div>
+    <div *ngIf="errorMessage" class="error-alert">{{ errorMessage }}</div>
+
+    <div *ngIf="!loading && bookings.length > 0" class="bookings-list">
+      <div *ngFor="let booking of bookings" class="booking-card">
+        <div class="booking-image">
+          <img [src]="getTentImage(booking.tentType)" [alt]="booking.tentType + ' Tent'" />
+          <div class="tent-type-badge">{{ booking.tentType }}</div>
+        </div>
+
+        <div class="booking-content">
+          <div class="booking-header">
+            <div>
+              <h3>{{ booking.tentType }} - Tent {{ booking.tentNumber }}</h3>
+              <p class="booking-id">Booking ID: #{{ booking.bookingId }}</p>
+              <p class="location-info"><span class="material-icons">location_on</span> {{ booking.tentLocation || 'Main Area' }}</p>
+            </div>
+            <span class="status-badge" [ngClass]="getStatusClass(booking.status)">
+              {{ booking.status }}
+            </span>
+          </div>
+
+          <div class="booking-details">
+            <div class="detail-item">
+              <span class="icon"><span class="material-icons">event</span></span>
+              <div>
+                <p class="label">Check-in</p>
+                <p class="value">{{ booking.checkInDate | date:'dd MMM yyyy' }}</p>
+              </div>
+            </div>
+
+            <div class="detail-item">
+              <span class="icon"><span class="material-icons">event</span></span>
+              <div>
+                <p class="label">Check-out</p>
+                <p class="value">{{ booking.checkOutDate | date:'dd MMM yyyy' }}</p>
+              </div>
+            </div>
+
+            <div class="detail-item">
+              <span class="icon"><span class="material-icons">people</span></span>
+              <div>
+                <p class="label">Guests</p>
+                <p class="value">{{ booking.adults }} Adults, {{ booking.children }} Children</p>
+              </div>
+            </div>
+
+            <div class="detail-item">
+              <span class="icon"><span class="material-icons">payments</span></span>
+              <div>
+                <p class="label">Total Cost</p>
+                <p class="value">₹{{ booking.totalCost }}</p>
+              </div>
+            </div>
+
+            <div class="detail-item">
+              <span class="icon"><span class="material-icons">credit_card</span></span>
+              <div>
+                <p class="label">Payment Status</p>
+                <p class="value">{{ booking.paymentStatus }}</p>
+              </div>
+            </div>
+          </div>
+
+          <div class="booking-actions">
+            <button 
+              class="btn-reschedule" 
+              (click)="openRescheduleModal(booking)"
+              *ngIf="booking.status === 'CONFIRMED' && canReschedule(booking)"
+            >
+              <span class="material-icons">event_repeat</span> Reschedule
+            </button>
+            <div 
+              class="reschedule-warning"
+              *ngIf="booking.status === 'CONFIRMED' && !canReschedule(booking)"
+              title="Cannot reschedule within 24 hours of check-in"
+            >
+              <span class="material-icons">warning</span> Reschedule unavailable
+            </div>
+            <button 
+              class="btn-complaint" 
+              (click)="fileComplaint(booking.bookingId)"
+              *ngIf="booking.status === 'CHECKED_IN'"
+            >
+              <span class="material-icons">report_problem</span> File Complaint
+            </button>
+            <button 
+              class="btn-secondary" 
+              (click)="downloadInvoice(booking.bookingId)"
+              *ngIf="booking.invoiceId"
+            >
+              📄 Download Invoice
+            </button>
+            <button 
+              class="btn-danger" 
+              (click)="openCancelModal(booking.bookingId)"
+              *ngIf="booking.status === 'CONFIRMED'"
+            >
+              <span class="material-icons">cancel</span> Cancel Booking
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="!loading && bookings.length === 0" class="no-bookings">
+      <div class="no-bookings-icon"><span class="material-icons">event_busy</span></div>
+      <h3>No bookings found</h3>
+      <p>You haven't made any bookings yet</p>
+      <button class="btn-primary" routerLink="/search-tents">SEARCH TENTS</button>
+    </div>
+
+    <div *ngIf="!loading && bookings.length > 0" class="pagination">
+      <button class="btn-page" (click)="previousPage()" [disabled]="currentPage === 0">
+        ← Previous
+      </button>
+      <span class="page-info">Page {{ currentPage + 1 }} of {{ totalPages }}</span>
+      <button class="btn-page" (click)="nextPage()" [disabled]="currentPage >= totalPages - 1">
+        Next →
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Reschedule Modal -->
+<div *ngIf="showRescheduleModal" class="modal-overlay" (click)="closeRescheduleModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Reschedule Booking</h2>
+      <button class="close-btn" (click)="closeRescheduleModal()">×</button>
+    </div>
+    
+    <form [formGroup]="rescheduleForm" (ngSubmit)="rescheduleBooking()">
+      <div class="form-group">
+        <label>Check-in Date</label>
+        <app-custom-datepicker
+          formControlName="checkIn"
+          [minDate]="minDate"
+          [disabledDates]="roomDisabledDates"
+        ></app-custom-datepicker>
+      </div>
+
+      <div class="form-group">
+        <label>Check-out Date</label>
+        <app-custom-datepicker
+          formControlName="checkOut"
+          [minDate]="rescheduleForm.get('checkIn')?.value || minDate"
+          [disabledDates]="roomDisabledDates"
+        ></app-custom-datepicker>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Adults</label>
+          <input 
+            type="number" 
+            formControlName="adults" 
+            min="1"
+            class="form-control"
+          />
+        </div>
+
+        <div class="form-group">
+          <label>Children</label>
+          <input 
+            type="number" 
+            formControlName="children" 
+            min="0"
+            class="form-control"
+          />
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" (click)="closeRescheduleModal()">
+          Cancel
+        </button>
+        <button type="submit" class="btn-submit" [disabled]="!rescheduleForm.valid || loading">
+          {{ loading ? 'Rescheduling...' : 'Reschedule' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Cancel Booking Modal -->
+<div *ngIf="showCancelModal" class="modal-overlay" (click)="closeCancelModal()">
+  <div class="modal-content cancel-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Cancel Booking</h2>
+      <button class="close-btn" (click)="closeCancelModal()">×</button>
+    </div>
+    
+    <div class="modal-body">
+      <div class="warning-icon"><span class="material-icons">warning</span></div>
+      <p class="warning-text">Are you sure you want to cancel this booking?</p>
+      <p class="warning-subtext">This action cannot be undone. Refund will be processed according to our cancellation policy.</p>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn-cancel" (click)="closeCancelModal()">
+        No, Keep Booking
+      </button>
+      <button type="button" class="btn-danger" (click)="confirmCancelBooking()">
+        Yes, Cancel Booking
+      </button>
+    </div>
+  </div>
+</div>

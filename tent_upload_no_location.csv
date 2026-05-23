@@ -1,0 +1,5 @@
+tentNumber,tentType,pricePerNight,maxOccupancy,amenities,availabilityStatus
+T201,FAMILY,3500,3,"AC, WiFi, TV",AVAILABLE
+T202,BASIC,2000,2,"AC, WiFi",AVAILABLE
+T203,LUXURY,5000,4,"AC, WiFi, TV, Mini Bar, Balcony",AVAILABLE
+T204,GLAMPING,7500,6,"AC, WiFi, TV, Mini Bar, Balcony, Jacuzzi, Kitchen",AVAILABLE

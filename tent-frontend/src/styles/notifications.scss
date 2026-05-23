@@ -1,0 +1,93 @@
+// Global Notification Styles
+// These notifications appear at the top of the viewport, above all content including modals
+
+.notification-container {
+  position: fixed;
+  top: 80px; // Below navbar
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 9999; // Above modals (which are typically 1000)
+  width: 90%;
+  max-width: 600px;
+  pointer-events: none; // Allow clicks to pass through container
+}
+
+.notification {
+  pointer-events: auto; // But allow clicks on the notification itself
+  padding: 1rem 1.5rem;
+  border-radius: 8px;
+  margin-bottom: 1rem;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  animation: slideDown 0.3s ease-out;
+  
+  &.error-notification {
+    background: #fee2e2;
+    color: #dc2626;
+    border-left: 4px solid #dc2626;
+  }
+  
+  &.success-notification {
+    background: #d1fae5;
+    color: #065f46;
+    border-left: 4px solid #059669;
+  }
+  
+  &.warning-notification {
+    background: #fef3c7;
+    color: #92400e;
+    border-left: 4px solid #f59e0b;
+  }
+  
+  .notification-icon {
+    font-size: 24px;
+    flex-shrink: 0;
+  }
+  
+  .notification-content {
+    flex: 1;
+    font-size: 0.95rem;
+    font-weight: 500;
+  }
+  
+  .notification-close {
+    background: none;
+    border: none;
+    color: inherit;
+    cursor: pointer;
+    padding: 0;
+    font-size: 20px;
+    opacity: 0.7;
+    transition: opacity 0.2s;
+    
+    &:hover {
+      opacity: 1;
+    }
+  }
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// For login and register pages - keep inline alerts
+.auth-page {
+  .error-alert,
+  .success-alert {
+    position: static;
+    transform: none;
+    width: 100%;
+    max-width: none;
+    margin-bottom: 1rem;
+    z-index: auto;
+  }
+}

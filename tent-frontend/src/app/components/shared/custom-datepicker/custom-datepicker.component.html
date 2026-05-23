@@ -1,0 +1,46 @@
+<div class="datepicker-container">
+  <div class="datepicker-input" (click)="toggleCalendar()">
+    <input 
+      type="text" 
+      [value]="displayValue" 
+      placeholder="Select date"
+      readonly
+    />
+    <span class="calendar-icon"><span class="material-icons">event</span></span>
+  </div>
+
+  <div class="calendar-dropdown" *ngIf="showCalendar" (click)="$event.stopPropagation()">
+    <div class="calendar-header">
+      <button type="button" class="nav-btn" (click)="previousMonth(); $event.stopPropagation()">‹</button>
+      <span class="month-year">{{ monthNames[currentMonth.getMonth()] }} {{ currentMonth.getFullYear() }}</span>
+      <button type="button" class="nav-btn" (click)="nextMonth(); $event.stopPropagation()">›</button>
+    </div>
+
+    <div class="calendar-body">
+      <div class="day-names">
+        <div class="day-name" *ngFor="let day of dayNames">{{ day }}</div>
+      </div>
+
+      <div class="calendar-grid">
+        <div class="calendar-week" *ngFor="let week of calendarDays">
+          <div 
+            class="calendar-day"
+            *ngFor="let date of week"
+            [class.empty]="!date"
+            [class.today]="isToday(date)"
+            [class.selected]="isSelected(date)"
+            [class.disabled]="isDateDisabled(date)"
+            (click)="selectDate(date); $event.stopPropagation()"
+          >
+            <span *ngIf="date">{{ date.getDate() }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="calendar-footer">
+      <button type="button" class="footer-btn" (click)="clearDate(); $event.stopPropagation()">Clear</button>
+      <button type="button" class="footer-btn" (click)="goToToday(); $event.stopPropagation()">Today</button>
+    </div>
+  </div>
+</div>

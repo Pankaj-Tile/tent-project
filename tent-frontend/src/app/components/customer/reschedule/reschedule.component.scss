@@ -1,0 +1,399 @@
+.reschedule-container {
+  min-height: calc(100vh - 60px);
+  background: #f9fafb;
+  padding: 2rem 0;
+}
+
+.container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 0 2rem;
+}
+
+.page-header {
+  margin-bottom: 2rem;
+
+  .btn-back {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: none;
+    border: none;
+    color: #6b7280;
+    font-size: 0.95rem;
+    cursor: pointer;
+    padding: 0.5rem 0;
+    margin-bottom: 1rem;
+    transition: color 0.3s;
+
+    &:hover {
+      color: #1f2937;
+    }
+
+    .material-icons {
+      font-size: 1.2rem;
+    }
+  }
+
+  h1 {
+    font-size: 2rem;
+    color: #1f2937;
+    margin: 0;
+  }
+}
+
+.success-alert {
+  background: #d1fae5;
+  color: #065f46;
+  padding: 1rem;
+  border-radius: 4px;
+  margin-bottom: 2rem;
+}
+
+.error-alert {
+  background: #fee2e2;
+  color: #dc2626;
+  padding: 1rem;
+  border-radius: 4px;
+  margin-bottom: 2rem;
+}
+
+.loading {
+  text-align: center;
+  padding: 4rem 2rem;
+  color: #6b7280;
+  font-size: 1.1rem;
+}
+
+.content-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2rem;
+  align-items: start;
+}
+
+.booking-card {
+  background: white;
+  border-radius: 8px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+  position: sticky;
+  top: 2rem;
+
+  .booking-image {
+    position: relative;
+    width: 100%;
+    height: 250px;
+
+    img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .room-type-badge {
+      position: absolute;
+      top: 1rem;
+      left: 1rem;
+      background: rgba(0, 0, 0, 0.7);
+      color: white;
+      padding: 0.5rem 1rem;
+      border-radius: 4px;
+      font-weight: 600;
+      font-size: 0.875rem;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+  }
+
+  .booking-content {
+    padding: 2rem;
+
+    h3 {
+      font-size: 1.25rem;
+      color: #1f2937;
+      margin: 0 0 1.5rem 0;
+      padding-bottom: 1rem;
+      border-bottom: 1px solid #e5e7eb;
+    }
+  }
+
+  .booking-details {
+    display: grid;
+    gap: 1.5rem;
+
+    .detail-item {
+      display: flex;
+      gap: 1rem;
+      align-items: start;
+
+      .icon {
+        color: #6b7280;
+        font-size: 1.5rem;
+      }
+
+      .label {
+        color: #6b7280;
+        font-size: 0.875rem;
+        margin: 0 0 0.25rem 0;
+      }
+
+      .value {
+        color: #1f2937;
+        font-weight: 600;
+        margin: 0;
+      }
+    }
+  }
+}
+
+.form-card {
+  background: white;
+  border-radius: 8px;
+  padding: 2rem;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.1);
+
+  h3 {
+    font-size: 1.25rem;
+    color: #1f2937;
+    margin: 0 0 1rem 0;
+  }
+
+  .info-text {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: #dbeafe;
+    color: #1e40af;
+    padding: 0.75rem 1rem;
+    border-radius: 4px;
+    font-size: 0.875rem;
+    margin-bottom: 1.5rem;
+
+    .material-icons {
+      font-size: 1.2rem;
+    }
+  }
+}
+
+.form-group {
+  margin-bottom: 1.5rem;
+
+  label {
+    display: block;
+    color: #374151;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+
+    .required {
+      color: #dc2626;
+      margin-left: 0.25rem;
+    }
+  }
+
+  .form-control {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    font-size: 1rem;
+    transition: border-color 0.3s;
+
+    &:focus {
+      outline: none;
+      border-color: #000;
+    }
+  }
+}
+
+.form-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+}
+
+.pricing-card {
+  background: #f9fafb;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 1.5rem;
+  margin: 1.5rem 0;
+
+  h4 {
+    font-size: 1.1rem;
+    color: #1f2937;
+    margin: 0 0 1rem 0;
+  }
+
+  .pricing-row {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.5rem 0;
+    color: #374151;
+
+    .highlight-paid {
+      font-weight: 700;
+      color: #059669;
+      font-size: 1.1rem;
+    }
+
+    &.total {
+      font-weight: 700;
+      font-size: 1.1rem;
+      color: #1f2937;
+      padding-top: 1rem;
+      margin-top: 0.5rem;
+      border-top: 2px solid #d1d5db;
+    }
+
+    &.grand-total {
+      font-weight: 700;
+      font-size: 1.2rem;
+      color: #1f2937;
+      padding: 1rem;
+      margin: 1rem -0.5rem 0;
+      background: #f3f4f6;
+      border-radius: 4px;
+    }
+
+    &.difference {
+      font-weight: 600;
+      font-size: 1.05rem;
+      padding: 1rem;
+      margin: 1rem -0.5rem 0;
+      border-radius: 4px;
+
+      &.extra {
+        background: #fee2e2;
+        color: #dc2626;
+      }
+
+      &.refund {
+        background: #d1fae5;
+        color: #065f46;
+      }
+
+      &.same {
+        background: #f3f4f6;
+        color: #374151;
+      }
+    }
+  }
+
+  .divider {
+    height: 1px;
+    background: #d1d5db;
+    margin: 1rem 0;
+  }
+}
+
+.payment-notice {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-radius: 4px;
+  margin-top: 1rem;
+
+  .material-icons {
+    font-size: 1.5rem;
+  }
+
+  p {
+    margin: 0;
+    font-size: 0.95rem;
+    line-height: 1.5;
+  }
+
+  &.warning {
+    background: #fef3c7;
+    color: #92400e;
+    border: 1px solid #fbbf24;
+  }
+
+  &.success {
+    background: #d1fae5;
+    color: #065f46;
+    border: 1px solid #10b981;
+  }
+
+  &.info {
+    background: #dbeafe;
+    color: #1e40af;
+    border: 1px solid #3b82f6;
+  }
+}
+
+.form-actions {
+  display: flex;
+  gap: 1rem;
+  justify-content: flex-end;
+  margin-top: 2rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid #e5e7eb;
+
+  button {
+    padding: 0.75rem 2rem;
+    border: none;
+    border-radius: 4px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-size: 1rem;
+
+    &.btn-cancel {
+      background: #f3f4f6;
+      color: #374151;
+
+      &:hover {
+        background: #e5e7eb;
+      }
+    }
+
+    &.btn-submit {
+      background: #000;
+      color: white;
+
+      &:hover:not(:disabled) {
+        background: #1f2937;
+      }
+
+      &:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+      }
+    }
+  }
+}
+
+@media (max-width: 1024px) {
+  .content-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .booking-card {
+    position: static;
+  }
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: 0 1rem;
+  }
+
+  .page-header h1 {
+    font-size: 1.5rem;
+  }
+
+  .form-row {
+    grid-template-columns: 1fr;
+  }
+
+  .form-actions {
+    flex-direction: column;
+
+    button {
+      width: 100%;
+    }
+  }
+}

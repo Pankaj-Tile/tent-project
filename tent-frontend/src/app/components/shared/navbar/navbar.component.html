@@ -1,0 +1,66 @@
+<nav class="navbar">
+  <div class="nav-container">
+    <div class="logo" [routerLink]="userRole === 'ADMIN' ? '/admin/dashboard' : userRole === 'STAFF' ? '/staff/dashboard' : '/home'">
+      <span class="logo-icon">⛺</span>
+      AuroraHeights
+    </div>
+    
+    <ul class="nav-links">
+      <li *ngFor="let link of navLinks">
+        <a *ngIf="link.route.startsWith('#')" [href]="link.route" (click)="scrollToSection($event, link.route)">
+          {{ link.label }}
+        </a>
+        <a *ngIf="!link.route.startsWith('#')" [routerLink]="link.route" routerLinkActive="active">
+          {{ link.label }}
+        </a>
+      </li>
+    </ul>
+    
+    <div class="nav-actions">
+      <!-- Show Login/Register buttons if not logged in -->
+      <div *ngIf="!username" class="auth-buttons">
+        <button class="btn-login" routerLink="/login">Login</button>
+        <button class="btn-register" routerLink="/register">Register</button>
+      </div>
+      
+      <!-- Show profile dropdown if logged in -->
+      <div *ngIf="username" class="profile-dropdown">
+        <button class="profile-btn" (click)="toggleProfileMenu()" title="Profile">
+          <span class="material-icons">account_circle</span>
+          <span class="username">{{ getUsername() }}</span>
+          <span class="user-role-badge">{{ getUserRole() }}</span>
+        </button>
+        
+        <div class="dropdown-menu" *ngIf="showProfileMenu">
+          <div class="dropdown-header">
+            <div class="user-info">
+              <span class="material-icons user-avatar">account_circle</span>
+              <div class="user-details">
+                <span class="user-name">{{ getUsername() }}</span>
+                <span class="user-role">{{ getUserRole() }}</span>
+              </div>
+            </div>
+          </div>
+          <div class="dropdown-divider"></div>
+          <a *ngIf="userRole === 'ADMIN'" [routerLink]="'/admin/profile'" class="dropdown-item" (click)="showProfileMenu = false">
+            <span class="material-icons">person</span>
+            My Profile
+          </a>
+          <a *ngIf="userRole === 'USER'" [routerLink]="'/profile'" class="dropdown-item" (click)="showProfileMenu = false">
+            <span class="material-icons">person</span>
+            My Profile
+          </a>
+          <a *ngIf="userRole === 'USER'" [routerLink]="'/my-bookings'" class="dropdown-item" (click)="showProfileMenu = false">
+            <span class="material-icons">event</span>
+            My Bookings
+          </a>
+          <div class="dropdown-divider"></div>
+          <button class="dropdown-item logout-item" (click)="logout()">
+            <span class="material-icons">logout</span>
+            Logout
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</nav>

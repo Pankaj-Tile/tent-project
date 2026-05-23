@@ -1,0 +1,381 @@
+<app-navbar></app-navbar>
+
+<div class="room-management-container">
+  <div class="container">
+    <div class="page-header">
+      <h1>Tent Management</h1>
+      <div class="header-actions">
+        <button class="btn-filter" (click)="toggleFilters()">
+          <span class="material-icons">search</span> {{ showFilters ? 'Hide Filters' : 'Show Filters' }}
+        </button>
+        <button class="btn-primary" (click)="openAddModal()">
+          <span class="material-icons">add</span> Add Tent
+        </button>
+      </div>
+    </div>
+
+    <div *ngIf="successMessage" class="success-alert">{{ successMessage }}</div>
+    <div *ngIf="errorMessage" class="error-alert">{{ errorMessage }}</div>
+
+    <!-- Filter Panel -->
+    <div class="filter-panel" *ngIf="showFilters">
+      <h3><span class="material-icons">filter_list</span> Search & Filter Tents</h3>
+      <div class="filter-grid">
+        <div class="filter-item">
+          <label>Search By Tent Number (e.g., T101)</label>
+          <input 
+            type="text" 
+            [(ngModel)]="searchTerm" 
+            placeholder="e.g., T101"
+            class="filter-input"
+          />
+        </div>
+
+        <div class="filter-item">
+          <label>Tent Type</label>
+          <select [(ngModel)]="filterTentType" class="filter-select">
+            <option value="">All Types</option>
+            <option *ngFor="let type of tentTypes" [value]="type">{{ type }}</option>
+          </select>
+        </div>
+
+        <div class="filter-item">
+          <label>Min Price (₹)</label>
+          <input 
+            type="number" 
+            [(ngModel)]="filterMinPrice" 
+            placeholder="Min"
+            class="filter-input"
+            min="0"
+          />
+        </div>
+
+        <div class="filter-item">
+          <label>Max Price (₹)</label>
+          <input 
+            type="number" 
+            [(ngModel)]="filterMaxPrice" 
+            placeholder="Max"
+            class="filter-input"
+            min="0"
+          />
+        </div>
+
+
+
+        <div class="filter-item">
+          <label>Min Occupancy</label>
+          <input 
+            type="number" 
+            [(ngModel)]="filterMaxOccupancy" 
+            placeholder="Min guests"
+            class="filter-input"
+            min="1"
+          />
+        </div>
+
+        <div class="filter-item">
+          <label>Available on Date</label>
+          <input 
+            type="date" 
+            [(ngModel)]="filterDate" 
+            [min]="minDate"
+            class="filter-input"
+          />
+        </div>
+      </div>
+
+      <div class="filter-actions">
+        <button class="btn-apply" (click)="applyFilters()">Apply Filters</button>
+        <button class="btn-clear" (click)="clearFilters()">Clear All</button>
+      </div>
+    </div>
+
+    <!-- CSV Upload Section -->
+    <div class="csv-upload-section">
+      <h3>📤 Upload Tents from CSV</h3>
+      <div class="upload-controls">
+        <input 
+          type="file" 
+          id="csvFile"
+          accept=".csv"
+          (change)="onFileSelected($event)"
+          class="file-input"
+        />
+        <label for="csvFile" class="file-label">
+          {{ selectedFile ? selectedFile.name : 'Choose CSV File' }}
+        </label>
+        <button 
+          class="btn-upload" 
+          (click)="uploadCsv()"
+          [disabled]="!selectedFile || uploadingCsv"
+        >
+          {{ uploadingCsv ? 'Uploading...' : 'Upload CSV' }}
+        </button>
+        <button 
+          class="btn-download-template" 
+          (click)="downloadCsvTemplate()"
+          title="Download CSV Template"
+        >
+          📥 Download Template
+        </button>
+      </div>
+      <p class="upload-hint">
+        CSV format: tentNumber, tentType, pricePerNight, maxOccupancy, amenities, availabilityStatus, location
+        <br>
+        <small>Tent Types: BASIC, FAMILY, LUXURY, GLAMPING | Status: AVAILABLE, OCCUPIED, MAINTENANCE | Location: Optional (defaults to "Main Area")</small>
+      </p>
+    </div>
+
+    <div *ngIf="loading && tents.length === 0" class="loading">Loading tents...</div>
+
+    <div *ngIf="!loading || tents.length > 0" class="table-container">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th (click)="sortBy('tentNumber')" class="sortable">
+              Tent Number <span class="sort-icon">{{ getSortIcon('tentNumber') }}</span>
+            </th>
+            <th (click)="sortBy('tentType')" class="sortable">
+              Tent Type <span class="sort-icon">{{ getSortIcon('tentType') }}</span>
+            </th>
+            <th (click)="sortBy('pricePerNight')" class="sortable">
+              Price/Night <span class="sort-icon">{{ getSortIcon('pricePerNight') }}</span>
+            </th>
+            <th (click)="sortBy('maxOccupancy')" class="sortable">
+              Max Occupancy <span class="sort-icon">{{ getSortIcon('maxOccupancy') }}</span>
+            </th>
+            <th>Location</th>
+            <th>Amenities</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let tent of tents">
+            <td><strong>{{ tent.tentNumber }}</strong></td>
+            <td>{{ tent.tentType }}</td>
+            <td>₹{{ tent.pricePerNight }}</td>
+            <td>{{ tent.maxOccupancy }} guests</td>
+            <td>{{ tent.location || 'Main Area' }}</td>
+            <td class="amenities-cell">{{ tent.amenities }}</td>
+            <td class="actions">
+              <button class="btn-book" (click)="openBookingModal(tent)" title="Book for User" *ngIf="tent.availabilityStatus === 'AVAILABLE'"><span class="material-icons">event</span></button>
+              <button class="btn-edit" (click)="openEditModal(tent)" title="Edit"><span class="material-icons">edit</span></button>
+              <button class="btn-delete" (click)="deleteTent(tent.tentId)" title="Delete"><span class="material-icons">delete</span></button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div *ngIf="tents.length === 0 && !loading" class="no-data">
+        <p>No tents found. Add your first tent!</p>
+      </div>
+    </div>
+
+    <div class="pagination" *ngIf="totalPages > 1">
+      <button (click)="previousPage()" [disabled]="currentPage === 0">Previous</button>
+      <span>Page {{ currentPage + 1 }} of {{ totalPages }}</span>
+      <button (click)="nextPage()" [disabled]="currentPage >= totalPages - 1">Next</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Tent Modal -->
+<div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>{{ editingTent ? 'Edit Tent' : 'Add New Tent' }}</h2>
+      <button class="btn-close" (click)="closeModal()">✕</button>
+    </div>
+
+    <form [formGroup]="tentForm" (ngSubmit)="saveTent()">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Tent Number<span class="required">*</span></label>
+          <div class="room-number-input-wrapper">
+            <input 
+              type="text" 
+              formControlName="tentNumber" 
+              placeholder="e.g., T101" 
+              [readonly]="editingTent !== null"
+              [class.readonly]="editingTent !== null"
+              [class.error]="tentForm.get('tentNumber')?.invalid && tentForm.get('tentNumber')?.touched"
+              [class.success]="tentNumberAvailable === true && !editingTent"
+            />
+            <span class="room-status" *ngIf="tentNumberCheckLoading && !editingTent">
+              <span class="spinner"></span>
+            </span>
+            <span class="room-status success" *ngIf="tentNumberAvailable === true && !tentNumberCheckLoading && !editingTent">
+              ✓
+            </span>
+            <span class="room-status error" *ngIf="tentNumberAvailable === false && !tentNumberCheckLoading && !editingTent">
+              ✗
+            </span>
+          </div>
+          <div class="message-container">
+            <small *ngIf="editingTent" class="info-text">Tent number cannot be changed</small>
+            <small *ngIf="tentNumberErrorMessage && !editingTent" class="error-text">{{ tentNumberErrorMessage }}</small>
+            <small *ngIf="tentNumberAvailable === true && !editingTent" class="success-text">Tent number is available</small>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Tent Type<span class="required">*</span></label>
+          <select formControlName="tentType">
+            <option *ngFor="let type of tentTypes" [value]="type">{{ type }}</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Price per Night (₹)<span class="required">*</span></label>
+          <input type="number" formControlName="pricePerNight" placeholder="e.g., 2500" min="0" />
+        </div>
+
+        <div class="form-group">
+          <label>Max Occupancy<span class="required">*</span></label>
+          <input type="number" formControlName="maxOccupancy" placeholder="e.g., 2" min="1" />
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Location<span class="required">*</span></label>
+          <input type="text" formControlName="location" placeholder="e.g., North Zone, Family Area" />
+        </div>
+
+        <div class="form-group">
+          <label>Availability Status<span class="required">*</span></label>
+          <select formControlName="availabilityStatus">
+            <option *ngFor="let status of availabilityStatuses" [value]="status">{{ status }}</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Amenities<span class="required">*</span></label>
+        <textarea 
+          formControlName="amenities" 
+          rows="3" 
+          placeholder="e.g., WiFi, AC, TV, Mini Bar (comma separated)"
+        ></textarea>
+        <small>Separate amenities with commas</small>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" (click)="closeModal()">Cancel</button>
+        <button type="submit" class="btn-primary" [disabled]="tentForm.invalid || loading || (tentNumberAvailable === false && !editingTent)">
+          {{ loading ? 'Saving...' : (editingTent ? 'Update Tent' : 'Add Tent') }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- Book Tent for User Modal -->
+<div class="modal-overlay" *ngIf="showBookingModal" (click)="closeBookingModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Book Tent for User</h2>
+      <button class="btn-close" (click)="closeBookingModal()">✕</button>
+    </div>
+
+    <div *ngIf="selectedTent" class="room-info">
+      <p><strong>Tent:</strong> {{ selectedTent.tentType }} - {{ selectedTent.tentNumber }}</p>
+      <p><strong>Price:</strong> ₹{{ selectedTent.pricePerNight }}/night</p>
+    </div>
+
+    <form [formGroup]="bookingForm" (ngSubmit)="bookTentForUser()">
+      <div class="form-group">
+        <label>Select User<span class="required">*</span></label>
+        <div class="searchable-select">
+          <input 
+            type="text" 
+            placeholder="Search user by name, username or email..."
+            [(ngModel)]="userSearchTerm"
+            [ngModelOptions]="{standalone: true}"
+            (input)="filterUsers()"
+            (focus)="showUserDropdown = true"
+            class="search-input"
+          />
+          <div class="user-dropdown" *ngIf="showUserDropdown && filteredUsers.length > 0">
+            <div 
+              class="user-option" 
+              *ngFor="let user of filteredUsers"
+              (click)="selectUser(user)"
+            >
+              {{ user.name }} ({{ user.username }}) - {{ user.email }}
+            </div>
+          </div>
+        </div>
+        <small *ngIf="users.length === 0 && !loadingUsers" style="color: #ef4444;">
+          No active users found. Please create a user first.
+        </small>
+        <small *ngIf="filteredUsers.length === 0 && users.length > 0 && userSearchTerm && showUserDropdown" style="color: #6b7280;">
+          No users match your search.
+        </small>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Check-in Date<span class="required">*</span></label>
+          <app-custom-datepicker 
+            formControlName="checkIn" 
+            [minDate]="minDate"
+            [maxDate]="maxDate"
+            [disabledDates]="tentDisabledDatesCheckIn"
+          ></app-custom-datepicker>
+        </div>
+
+        <div class="form-group">
+          <label>Check-out Date<span class="required">*</span></label>
+          <app-custom-datepicker 
+            formControlName="checkOut" 
+            [minDate]="minDate"
+            [maxDate]="maxDate"
+            [disabledDates]="tentDisabledDatesCheckOut"
+          ></app-custom-datepicker>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Adults<span class="required">*</span></label>
+          <input type="number" formControlName="adults" min="1" />
+        </div>
+
+        <div class="form-group">
+          <label>Children</label>
+          <input type="number" formControlName="children" min="0" />
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" (click)="closeBookingModal()">Cancel</button>
+        <button type="submit" class="btn-submit" [disabled]="bookingForm.invalid || loading">
+          {{ loading ? 'Booking...' : 'Book Tent' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
+
+
+<!-- Delete Confirmation Modal -->
+<div class="modal-overlay" *ngIf="showDeleteConfirmModal" (click)="closeDeleteConfirmModal()">
+  <div class="modal-content confirm-modal" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Confirm Delete</h2>
+      <button class="btn-close" (click)="closeDeleteConfirmModal()">✕</button>
+    </div>
+    <div class="modal-body">
+      <p>Are you sure you want to delete this tent?</p>
+      <p class="warning-text">This action cannot be undone.</p>
+    </div>
+    <div class="modal-actions">
+      <button type="button" class="btn-secondary" (click)="closeDeleteConfirmModal()">Cancel</button>
+      <button type="button" class="btn-danger" (click)="confirmDeleteTent()">Delete</button>
+    </div>
+  </div>
+</div>

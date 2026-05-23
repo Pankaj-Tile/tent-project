@@ -1,0 +1,172 @@
+<div class="register-container auth-page">
+  <div class="register-left">
+    <div class="hero-content">
+      <h1>Experience the <span class="highlight">Adventure</span> of Nature</h1>
+      <p>Your journey to wilderness camping starts here</p>
+    </div>
+  </div>
+  
+  <div class="register-right">
+    <div class="register-form-container" *ngIf="!registrationSuccess">
+      <h2>Register Here</h2>
+      
+      <form [formGroup]="registerForm" (ngSubmit)="onSubmit()">
+        <div class="form-group">
+          <label for="name">Name<span class="required">*</span></label>
+          <input 
+            type="text" 
+            id="name" 
+            formControlName="name"
+            placeholder="Enter your name"
+            [class.error]="registerForm.get('name')?.invalid && registerForm.get('name')?.touched"
+          />
+          <span class="error-text" *ngIf="getErrorMessage('name')">{{ getErrorMessage('name') }}</span>
+        </div>
+
+        <div class="form-group">
+          <label for="email">Email<span class="required">*</span></label>
+          <input 
+            type="email" 
+            id="email" 
+            formControlName="email"
+            placeholder="Enter your email"
+            [class.error]="registerForm.get('email')?.invalid && registerForm.get('email')?.touched"
+          />
+          <span class="error-text" *ngIf="getErrorMessage('email')">{{ getErrorMessage('email') }}</span>
+        </div>
+
+        <div class="form-group">
+          <label for="mobile">Mobile Number<span class="required">*</span></label>
+          <div class="phone-input-group">
+            <select formControlName="countryCode" class="country-code-select">
+              <option *ngFor="let country of countryCodes" [value]="country.code">
+                {{ country.code }} ({{ country.country }})
+              </option>
+            </select>
+            <input 
+              type="tel" 
+              id="mobile" 
+              formControlName="phoneNumber"
+              placeholder="Enter 10 digit number"
+              maxlength="10"
+              [class.error]="registerForm.get('phoneNumber')?.invalid && registerForm.get('phoneNumber')?.touched"
+            />
+          </div>
+          <span class="error-text" *ngIf="getErrorMessage('phoneNumber')">{{ getErrorMessage('phoneNumber') }}</span>
+        </div>
+
+        <div class="form-group">
+          <label for="address">Address<span class="required">*</span></label>
+          <textarea 
+            id="address" 
+            formControlName="address"
+            placeholder="Enter your address"
+            rows="3"
+            [class.error]="registerForm.get('address')?.invalid && registerForm.get('address')?.touched"
+          ></textarea>
+          <span class="error-text" *ngIf="getErrorMessage('address')">{{ getErrorMessage('address') }}</span>
+        </div>
+
+        <div class="form-group">
+          <label for="username">Username<span class="required">*</span></label>
+          <div class="username-input-wrapper">
+            <input 
+              type="text" 
+              id="username" 
+              formControlName="username"
+              placeholder="Enter the username"
+              [class.error]="registerForm.get('username')?.invalid && registerForm.get('username')?.touched"
+              [class.success]="usernameAvailable === true"
+            />
+            <span class="username-status" *ngIf="usernameCheckLoading">
+              <span class="spinner"></span>
+            </span>
+            <span class="username-status success" *ngIf="usernameAvailable === true && !usernameCheckLoading">
+              ✓
+            </span>
+            <span class="username-status error" *ngIf="usernameAvailable === false && !usernameCheckLoading">
+              ✗
+            </span>
+          </div>
+          <div class="message-container">
+            <span class="error-text" *ngIf="getErrorMessage('username')">{{ getErrorMessage('username') }}</span>
+            <span class="error-text" *ngIf="usernameErrorMessage && !getErrorMessage('username')">{{ usernameErrorMessage }}</span>
+            <span class="success-text" *ngIf="usernameAvailable === true && !getErrorMessage('username')">Username is available</span>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="password">Password<span class="required">*</span></label>
+          <input 
+            type="password" 
+            id="password" 
+            formControlName="password"
+            placeholder="Enter the password"
+            [class.error]="registerForm.get('password')?.invalid && registerForm.get('password')?.touched"
+          />
+          <span class="error-text" *ngIf="getErrorMessage('password')">{{ getErrorMessage('password') }}</span>
+          <div class="password-requirements" *ngIf="registerForm.get('password')?.touched">
+            <p>Password must contain:</p>
+            <ul>
+              <li [class.valid]="hasMinLength()">At least 8 characters</li>
+              <li [class.valid]="hasUppercase()">One uppercase letter (A-Z)</li>
+              <li [class.valid]="hasLowercase()">One lowercase letter (a-z)</li>
+              <li [class.valid]="hasNumber()">One number (0-9)</li>
+              <li [class.valid]="hasSpecialChar()">One special character (!&#64;#$%...)</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="confirmPassword">Confirm Password<span class="required">*</span></label>
+          <input 
+            type="password" 
+            id="confirmPassword" 
+            formControlName="confirmPassword"
+            placeholder="Confirm password"
+            [class.error]="registerForm.get('confirmPassword')?.invalid && registerForm.get('confirmPassword')?.touched"
+          />
+          <span class="error-text" *ngIf="getErrorMessage('confirmPassword')">{{ getErrorMessage('confirmPassword') }}</span>
+        </div>
+
+        <div class="error-message" *ngIf="errorMessage">
+          {{ errorMessage }}
+        </div>
+
+        <div class="button-group">
+          <button 
+            type="submit" 
+            class="btn-register"
+            [disabled]="registerForm.invalid || loading || usernameAvailable === false"
+          >
+            {{ loading ? 'Registering...' : 'Register Now' }}
+          </button>
+          
+          <button 
+            type="button" 
+            class="btn-reset"
+            (click)="resetForm()"
+          >
+            Reset
+          </button>
+        </div>
+
+        <div class="form-footer">
+          <p>Already have an account? <a routerLink="/login" class="login-link">Login Now</a></p>
+        </div>
+      </form>
+    </div>
+
+    <!-- Success Message -->
+    <div class="success-container" *ngIf="registrationSuccess">
+      <div class="success-icon">✓</div>
+      <h2>Registration Successful!</h2>
+      <div class="success-details">
+        <p><strong>User ID:</strong> {{ generatedUserId }}</p>
+        <p><strong>Name:</strong> {{ registerForm.get('name')?.value }}</p>
+        <p><strong>Email:</strong> {{ registerForm.get('email')?.value }}</p>
+      </div>
+      <button class="btn-login-now" (click)="navigateToLogin()">Login Now</button>
+    </div>
+  </div>
+</div>

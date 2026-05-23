@@ -1,0 +1,207 @@
+<app-navbar></app-navbar>
+
+<div class="user-management-container">
+  <div class="container">
+    <div class="page-header">
+      <h1>User Management</h1>
+      <button class="btn-primary" (click)="openAddModal()">
+        ➕ Add User/Staff/Admin
+      </button>
+    </div>
+
+    <div *ngIf="successMessage" class="success-alert">{{ successMessage }}</div>
+    <div *ngIf="errorMessage" class="error-alert">{{ errorMessage }}</div>
+
+    <div *ngIf="loading && users.length === 0" class="loading">Loading users...</div>
+
+    <div *ngIf="!loading || users.length > 0" class="table-container">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Username</th>
+            <th>Email</th>
+            <th>Mobile</th>
+            <th>Role</th>
+            <th>Status</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let user of users">
+            <td>{{ user.name }}</td>
+            <td>{{ user.username }}</td>
+            <td>{{ user.email }}</td>
+            <td>{{ user.mobileNumber }}</td>
+            <td>
+              <span class="role-badge" [ngClass]="getRoleBadgeClass(user.role)">
+                {{ user.role }}
+              </span>
+            </td>
+            <td>
+              <span class="status-badge" [ngClass]="user.status === 'ACTIVE' ? 'status-active' : 'status-inactive'">
+                {{ user.status }}
+              </span>
+            </td>
+            <td class="actions">
+              <button 
+                class="btn-edit" 
+                (click)="openEditModal(user)" 
+                title="Edit"
+                *ngIf="!user.isSuperAdmin"
+              >
+                <span class="material-icons">edit</span>
+              </button>
+              <button 
+                [class]="user.status === 'ACTIVE' ? 'btn-deactivate' : 'btn-activate'"
+                (click)="toggleUserStatus(user.id, user.status)"
+                [title]="user.status === 'ACTIVE' ? 'Deactivate' : 'Activate'"
+                *ngIf="!user.isSuperAdmin"
+              >
+                {{ user.status === 'ACTIVE' ? '🔒' : '🔓' }}
+              </button>
+              <span 
+                class="super-admin-badge" 
+                *ngIf="user.isSuperAdmin"
+                title="Super Admin - Cannot be modified"
+              >
+                🛡️ Protected
+              </span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+
+      <div *ngIf="users.length === 0 && !loading" class="no-data">
+        <p>No users found</p>
+      </div>
+    </div>
+
+    <div class="pagination" *ngIf="totalPages > 1">
+      <button (click)="previousPage()" [disabled]="currentPage === 0">Previous</button>
+      <span>Page {{ currentPage + 1 }} of {{ totalPages }}</span>
+      <button (click)="nextPage()" [disabled]="currentPage >= totalPages - 1">Next</button>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit User Modal -->
+<div class="modal-overlay" *ngIf="showModal" (click)="closeModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>{{ editingUser ? 'Edit User' : 'Add New User/Staff/Admin' }}</h2>
+      <button class="btn-close" (click)="closeModal()">✕</button>
+    </div>
+
+    <form [formGroup]="userForm" (ngSubmit)="saveUser()">
+      <div class="form-row">
+        <div class="form-group">
+          <label>Name<span class="required">*</span></label>
+          <input 
+            type="text" 
+            formControlName="name" 
+            placeholder="Full Name"
+            [class.error]="userForm.get('name')?.invalid && userForm.get('name')?.touched"
+          />
+          <span class="error-text" *ngIf="getErrorMessage('name')">{{ getErrorMessage('name') }}</span>
+        </div>
+
+        <div class="form-group">
+          <label>Username<span class="required">*</span></label>
+          <input 
+            type="text" 
+            formControlName="username" 
+            placeholder="Username"
+            [readonly]="editingUser !== null"
+            [class.error]="userForm.get('username')?.invalid && userForm.get('username')?.touched"
+          />
+          <span class="error-text" *ngIf="getErrorMessage('username')">{{ getErrorMessage('username') }}</span>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group full-width">
+          <label>Email<span class="required">*</span></label>
+          <input 
+            type="email" 
+            formControlName="email" 
+            placeholder="email@example.com"
+            [class.error]="userForm.get('email')?.invalid && userForm.get('email')?.touched"
+          />
+          <span class="error-text" *ngIf="getErrorMessage('email')">{{ getErrorMessage('email') }}</span>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group full-width">
+          <label>Mobile Number<span class="required">*</span></label>
+          <div class="phone-input-group">
+            <select formControlName="countryCode" class="country-code-select">
+              <option *ngFor="let country of countryCodes" [value]="country.code">
+                {{ country.code }} ({{ country.country }})
+              </option>
+            </select>
+            <input 
+              type="tel" 
+              formControlName="phoneNumber"
+              placeholder="Enter 10 digit number"
+              maxlength="10"
+              [class.error]="userForm.get('phoneNumber')?.invalid && userForm.get('phoneNumber')?.touched"
+            />
+          </div>
+          <span class="error-text" *ngIf="getErrorMessage('phoneNumber')">{{ getErrorMessage('phoneNumber') }}</span>
+        </div>
+      </div>
+
+      <div class="form-row" *ngIf="!editingUser || editingUser.role === 'STAFF'">
+        <div class="form-group full-width">
+          <label>Password{{ editingUser ? '' : '*' }}</label>
+          <input 
+            type="password" 
+            formControlName="password" 
+            [placeholder]="editingUser ? 'Leave blank to keep current' : 'Enter strong password'"
+            [class.error]="userForm.get('password')?.invalid && userForm.get('password')?.touched"
+          />
+          <span class="error-text" *ngIf="getErrorMessage('password')">{{ getErrorMessage('password') }}</span>
+          <div class="password-requirements" *ngIf="!editingUser && userForm.get('password')?.touched">
+            <p>Password must contain:</p>
+            <ul>
+              <li [class.valid]="hasMinLength()">At least 8 characters</li>
+              <li [class.valid]="hasUppercase()">One uppercase letter (A-Z)</li>
+              <li [class.valid]="hasLowercase()">One lowercase letter (a-z)</li>
+              <li [class.valid]="hasNumber()">One number (0-9)</li>
+              <li [class.valid]="hasSpecialChar()">One special character (!&#64;#$%...)</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-row">
+        <div class="form-group">
+          <label>Role<span class="required">*</span></label>
+          <select formControlName="role">
+            <option *ngFor="let role of roles" [value]="role">{{ role }}</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label>Address</label>
+        <textarea 
+          formControlName="address" 
+          rows="3" 
+          placeholder="Full Address"
+          [class.error]="userForm.get('address')?.invalid && userForm.get('address')?.touched"
+        ></textarea>
+        <span class="error-text" *ngIf="getErrorMessage('address')">{{ getErrorMessage('address') }}</span>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-secondary" (click)="closeModal()">Cancel</button>
+        <button type="submit" class="btn-primary" [disabled]="userForm.invalid || loading">
+          {{ loading ? 'Saving...' : (editingUser ? 'Update User' : 'Add User') }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>

@@ -1,0 +1,143 @@
+<app-navbar></app-navbar>
+
+<div class="booking-container">
+  <div class="container">
+    <h1>Booking Details</h1>
+
+    <div *ngIf="errorMessage" class="error-alert">{{ errorMessage }}</div>
+
+    <div class="booking-grid" *ngIf="room">
+      <!-- Room Details -->
+      <div class="room-summary-card">
+        <h2>Your Selection</h2>
+        <div class="room-info">
+          <h3>{{ room.tentType }} - Tent {{ room.tentNumber }}</h3>
+          <div class="room-image">
+            <img [src]="getTentImage(room.tentType)" 
+                 [alt]="room.tentType">
+          </div>
+          
+          <div class="room-details">
+            <div class="detail-row">
+              <span class="label">Price per Night:</span>
+              <span class="value">₹{{ room.pricePerNight }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">Max Occupancy:</span>
+              <span class="value">{{ room.maxOccupancy }} guests</span>
+            </div>
+          </div>
+
+          <div class="amenities-section">
+            <h4>Facilities</h4>
+            <div class="amenities-list">
+              <span *ngFor="let amenity of getAmenitiesList(room.amenities)" class="amenity-tag">
+                {{ amenity }}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Payment Structure -->
+        <div class="payment-structure">
+          <h3>Payment Structure</h3>
+          <div class="cost-breakdown">
+            <div class="cost-row">
+              <span>Price ({{ numberOfNights }} nights)</span>
+              <span>₹{{ (room.pricePerNight * numberOfNights).toFixed(2) }}</span>
+            </div>
+            <div class="cost-row">
+              <span>GST (18%)</span>
+              <span>₹{{ (room.pricePerNight * numberOfNights * 0.18).toFixed(2) }}</span>
+            </div>
+            <div class="cost-row total">
+              <span>Total Price</span>
+              <span>₹{{ totalCost.toFixed(2) }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Booking Form -->
+      <div class="booking-form-card">
+        <h2>Booking Confirmation</h2>
+        
+        <form [formGroup]="bookingForm" (ngSubmit)="onSubmit()">
+          <div class="form-section">
+            <h3>Stay Details</h3>
+            
+            <div class="form-row">
+              <div class="form-group">
+                <label>Check-in<span class="required">*</span></label>
+                <app-custom-datepicker
+                  formControlName="checkIn"
+                  [minDate]="minDate"
+                  [maxDate]="maxDate"
+                  [disabledDates]="getDisabledDatesCheckIn()"
+                ></app-custom-datepicker>
+              </div>
+
+              <div class="form-group">
+                <label>Check-out<span class="required">*</span></label>
+                <app-custom-datepicker
+                  formControlName="checkOut"
+                  [minDate]="bookingForm.get('checkIn')?.value || minDate"
+                  [maxDate]="maxDate"
+                  [disabledDates]="getDisabledDatesCheckOut()"
+                ></app-custom-datepicker>
+              </div>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>Adults<span class="required">*</span></label>
+                <input 
+                  type="number" 
+                  formControlName="adults"
+                  min="1"
+                  [max]="room.maxOccupancy"
+                />
+              </div>
+
+              <div class="form-group">
+                <label>Children</label>
+                <input 
+                  type="number" 
+                  formControlName="children"
+                  min="0"
+                  [max]="room.maxOccupancy"
+                />
+              </div>
+            </div>
+
+            <div class="guests-info">
+              <span class="material-icons icon">people</span>
+              <span>{{ (+bookingForm.get('adults')?.value) + (+bookingForm.get('children')?.value) }} Guests</span>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button 
+              type="button" 
+              class="btn-secondary" 
+              routerLink="/search-tents"
+            >
+              Back to Search
+            </button>
+            <button 
+              type="submit" 
+              class="btn-primary"
+              [disabled]="bookingForm.invalid || loading"
+            >
+              {{ loading ? 'Processing...' : 'Proceed to Pay' }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+
+    <div *ngIf="!room && !errorMessage" class="loading">
+      Loading room details...
+    </div>
+  </div>
+</div>

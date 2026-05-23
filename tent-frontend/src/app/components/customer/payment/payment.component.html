@@ -1,0 +1,271 @@
+<nav class="navbar">
+  <div class="nav-container">
+    <div class="logo">AuroraHeights</div>
+    <ul class="nav-links">
+      <li><a routerLink="/home">HOME</a></li>
+      <li><a routerLink="/search-tents">SEARCH TENTS</a></li>
+      <li><a routerLink="/my-bookings">MY BOOKINGS</a></li>
+      <li><a routerLink="/complaints">COMPLAINT</a></li>
+      <li><a routerLink="/profile">PROFILE</a></li>
+    </ul>
+    <button class="btn-logout" (click)="logout()">LOGOUT</button>
+  </div>
+</nav>
+
+<div class="payment-container">
+  <div class="container">
+    <div *ngIf="!paymentSuccess">
+      <h1>Secure Payments</h1>
+
+      <div *ngIf="errorMessage" class="error-alert">{{ errorMessage }}</div>
+
+      <div class="payment-grid" *ngIf="booking">
+        <!-- Booking Details -->
+        <div class="booking-summary-card">
+          <h2>{{ action === 'reschedule' ? 'Reschedule' : 'Booking' }} Details</h2>
+          
+          <div class="summary-section">
+            <h3>Your Selection</h3>
+            <p class="room-name">{{ booking.tentType }} - Tent {{ booking.tentNumber }}</p>
+          </div>
+
+          <div class="summary-section">
+            <div class="detail-row">
+              <span class="label">Check-in</span>
+              <span class="value">{{ action === 'reschedule' && rescheduleData ? formatLocalDate(rescheduleData.checkIn) : (booking.checkInDate | date:'dd MMM yyyy') }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">Check-out</span>
+              <span class="value">{{ action === 'reschedule' && rescheduleData ? formatLocalDate(rescheduleData.checkOut) : (booking.checkOutDate | date:'dd MMM yyyy') }}</span>
+            </div>
+          </div>
+
+          <div class="summary-section">
+            <div class="detail-row">
+              <span class="label">Guests</span>
+              <span class="value">{{ action === 'reschedule' && rescheduleData ? rescheduleData.adults : booking.adults }} Adults, {{ action === 'reschedule' && rescheduleData ? rescheduleData.children : booking.children }} Children</span>
+            </div>
+          </div>
+
+          <div class="payment-structure">
+            <h3>Payment Structure</h3>
+            <div *ngIf="action === 'reschedule' && rescheduleData">
+              <div class="cost-row">
+                <span>Original Cost</span>
+                <span>₹{{ rescheduleData.oldCost.toFixed(2) }}</span>
+              </div>
+              <div class="cost-row">
+                <span>New Cost</span>
+                <span>₹{{ rescheduleData.newCost.toFixed(2) }}</span>
+              </div>
+              <div class="cost-row total" [class.extra]="rescheduleData.extraAmount > 0" [class.refund]="rescheduleData.extraAmount < 0">
+                <span>{{ rescheduleData.extraAmount > 0 ? 'Extra Amount to Pay' : rescheduleData.extraAmount < 0 ? 'Amount Saved' : 'No Change' }}</span>
+                <span>₹{{ Math.abs(rescheduleData.extraAmount).toFixed(2) }}</span>
+              </div>
+            </div>
+            <div *ngIf="action !== 'reschedule'">
+              <div class="cost-row">
+                <span>Price</span>
+                <span>₹{{ (booking.totalCost / 1.18).toFixed(2) }}</span>
+              </div>
+              <div class="cost-row">
+                <span>GST</span>
+                <span>₹{{ (booking.totalCost - (booking.totalCost / 1.18)).toFixed(2) }}</span>
+              </div>
+              <div class="cost-row total">
+                <span>Total Price</span>
+                <span>₹{{ booking.totalCost.toFixed(2) }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Payment Form -->
+        <div class="payment-form-card">
+          <h2>Secure Payments</h2>
+          
+          <form [formGroup]="paymentForm" (ngSubmit)="onSubmit()">
+            <div class="form-group">
+              <label>Cardholder Name<span class="required">*</span></label>
+              <input 
+                type="text" 
+                formControlName="cardholderName"
+                placeholder="Enter cardholder name"
+                [class.error]="paymentForm.get('cardholderName')?.invalid && paymentForm.get('cardholderName')?.touched"
+              />
+              <span class="error-text" *ngIf="getCardholderNameError()">{{ getCardholderNameError() }}</span>
+            </div>
+
+            <div class="form-group">
+              <label>Card Number<span class="required">*</span></label>
+              <div class="card-number-inputs">
+                <input 
+                  type="tel" 
+                  id="cardNumber1"
+                  formControlName="cardNumber1"
+                  placeholder="XXXX"
+                  maxlength="4"
+                  (input)="onCardNumberInput($event, 1)"
+                  (keydown)="onCardNumberKeydown($event, 1)"
+                  [class.error]="paymentForm.get('cardNumber1')?.invalid && paymentForm.get('cardNumber1')?.touched"
+                />
+                <input 
+                  type="tel" 
+                  id="cardNumber2"
+                  formControlName="cardNumber2"
+                  placeholder="XXXX"
+                  maxlength="4"
+                  (input)="onCardNumberInput($event, 2)"
+                  (keydown)="onCardNumberKeydown($event, 2)"
+                  [class.error]="paymentForm.get('cardNumber2')?.invalid && paymentForm.get('cardNumber2')?.touched"
+                />
+                <input 
+                  type="tel" 
+                  id="cardNumber3"
+                  formControlName="cardNumber3"
+                  placeholder="XXXX"
+                  maxlength="4"
+                  (input)="onCardNumberInput($event, 3)"
+                  (keydown)="onCardNumberKeydown($event, 3)"
+                  [class.error]="paymentForm.get('cardNumber3')?.invalid && paymentForm.get('cardNumber3')?.touched"
+                />
+                <input 
+                  type="tel" 
+                  id="cardNumber4"
+                  formControlName="cardNumber4"
+                  placeholder="XXXX"
+                  maxlength="4"
+                  (input)="onCardNumberInput($event, 4)"
+                  (keydown)="onCardNumberKeydown($event, 4)"
+                  [class.error]="paymentForm.get('cardNumber4')?.invalid && paymentForm.get('cardNumber4')?.touched"
+                />
+              </div>
+              <span class="error-text" *ngIf="getCardNumberError()">{{ getCardNumberError() }}</span>
+            </div>
+
+            <div class="form-row">
+              <div class="form-group">
+                <label>Expiry Date<span class="required">*</span></label>
+                <div class="expiry-inputs">
+                  <input 
+                    type="text" 
+                    formControlName="expiryMonth"
+                    placeholder="MM"
+                    maxlength="2"
+                    [class.error]="paymentForm.get('expiryMonth')?.invalid && paymentForm.get('expiryMonth')?.touched"
+                  />
+                  <span>/</span>
+                  <input 
+                    type="text" 
+                    formControlName="expiryYear"
+                    placeholder="YY"
+                    maxlength="2"
+                    [class.error]="paymentForm.get('expiryYear')?.invalid && paymentForm.get('expiryYear')?.touched"
+                  />
+                </div>
+                <span class="error-text" *ngIf="getExpiryError()">{{ getExpiryError() }}</span>
+              </div>
+
+              <div class="form-group">
+                <label>CVV<span class="required">*</span></label>
+                <input 
+                  type="password" 
+                  formControlName="cvv"
+                  placeholder="123"
+                  maxlength="4"
+                  [class.error]="paymentForm.get('cvv')?.invalid && paymentForm.get('cvv')?.touched"
+                />
+                <span class="error-text" *ngIf="getCvvError()">{{ getCvvError() }}</span>
+              </div>
+            </div>
+
+            <div class="form-group">
+              <label>Billing Address (Optional)</label>
+              <textarea 
+                formControlName="billingAddress"
+                placeholder="Enter billing address"
+                rows="3"
+              ></textarea>
+            </div>
+
+            <div class="form-error" *ngIf="paymentForm.hasError('cardExpired') && (paymentForm.get('expiryMonth')?.touched || paymentForm.get('expiryYear')?.touched)">
+              <span class="material-icons">warning</span> Your card has expired. Please use a valid card to complete the payment.
+            </div>
+
+            <button 
+              type="submit" 
+              class="btn-pay"
+              [disabled]="paymentForm.invalid || loading"
+            >
+              {{ loading ? 'Processing...' : 'Pay and Confirm Booking' }}
+            </button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <!-- Success Screen -->
+    <div *ngIf="paymentSuccess" class="success-container">
+      <div class="success-icon">✓</div>
+      <h1>{{ action === 'reschedule' ? 'Reschedule Successful!' : 'Payment Successful!' }}</h1>
+      <p class="success-message">{{ action === 'reschedule' ? 'Your booking has been rescheduled' : 'Your booking is confirmed' }}</p>
+
+      <div class="success-details" *ngIf="booking">
+        <div class="detail-item">
+          <span class="label">Booking ID:</span>
+          <span class="value">#{{ booking.bookingId }}</span>
+        </div>
+        <div class="detail-item" *ngIf="booking.invoiceId">
+          <span class="label">Invoice ID:</span>
+          <span class="value">#{{ booking.invoiceId }}</span>
+        </div>
+        <div class="detail-item" *ngIf="invoice">
+          <span class="label">Invoice Number:</span>
+          <span class="value">{{ invoice.invoiceNumber }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">Customer Name:</span>
+          <span class="value">{{ booking.username }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">Room Details:</span>
+          <span class="value">{{ booking.tentType }} - Tent {{ booking.tentNumber }}</span>
+        </div>
+        <div class="detail-item" *ngIf="invoice">
+          <span class="label">Base Amount:</span>
+          <span class="value">₹{{ (invoice.totalAmount - invoice.taxes).toFixed(2) }}</span>
+        </div>
+        <div class="detail-item" *ngIf="invoice">
+          <span class="label">Taxes (GST):</span>
+          <span class="value">₹{{ invoice.taxes.toFixed(2) }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">{{ action === 'reschedule' ? 'Total Amount:' : 'Payment Amount:' }}</span>
+          <span class="value" style="font-weight: 700; color: #059669;">₹{{ (invoice ? invoice.totalAmount : booking.totalCost).toFixed(2) }}</span>
+        </div>
+        <div class="detail-item">
+          <span class="label">Stay Duration:</span>
+          <span class="value">
+            {{ booking.checkInDate | date:'dd MMM' }} - {{ booking.checkOutDate | date:'dd MMM yyyy' }}
+          </span>
+        </div>
+        <div class="detail-item" *ngIf="invoice">
+          <span class="label">Invoice Date:</span>
+          <span class="value">{{ invoice.invoiceDate | date:'dd MMM yyyy, hh:mm a' }}</span>
+        </div>
+      </div>
+
+      <div class="success-actions">
+        <button class="btn-primary" (click)="downloadInvoice()">
+          📄 Download Invoice
+        </button>
+        <button class="btn-secondary" routerLink="/my-bookings">
+          View My Bookings
+        </button>
+        <button class="btn-secondary" routerLink="/home">
+          Back to Home
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

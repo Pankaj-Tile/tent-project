@@ -1,0 +1,148 @@
+<app-navbar></app-navbar>
+
+<div class="search-container">
+  <div class="container">
+    <div class="page-header">
+      <h1>Available Rooms</h1>
+      <button class="btn-filters" (click)="searchRooms()"><span class="material-icons">search</span> Apply Filters</button>
+    </div>
+
+    <!-- Filters Section -->
+    <div class="filters-card">
+      <form [formGroup]="filterForm">
+        <div class="filters-grid">
+          <div class="filter-field">
+            <label>Check-in</label>
+            <input type="date" formControlName="checkIn" [min]="minDate" [max]="maxDate" />
+          </div>
+
+          <div class="filter-field">
+            <label>Check-out</label>
+            <input type="date" formControlName="checkOut" [min]="minDate" [max]="maxDate" />
+          </div>
+
+          <div class="filter-field">
+            <label>Adults</label>
+            <input type="number" formControlName="adults" min="1" max="10" />
+          </div>
+
+          <div class="filter-field">
+            <label>Children</label>
+            <input type="number" formControlName="children" min="0" max="5" />
+          </div>
+
+          <div class="filter-field">
+            <label>Room Type</label>
+            <select formControlName="roomType">
+              <option value="">All Types</option>
+              <option value="STANDARD">Standard</option>
+              <option value="DELUXE">Deluxe</option>
+              <option value="SUITE">Suite</option>
+              <option value="SUPREME">Supreme</option>
+            </select>
+          </div>
+
+          <div class="filter-field">
+            <label>Min Price</label>
+            <input type="number" formControlName="minPrice" placeholder="Min" />
+          </div>
+
+          <div class="filter-field">
+            <label>Max Price</label>
+            <input type="number" formControlName="maxPrice" placeholder="Max" />
+          </div>
+
+          <div class="filter-field">
+            <label>Sort By Price</label>
+            <select formControlName="sortDirection">
+              <option value="ASC">Low to High</option>
+              <option value="DESC">High to Low</option>
+            </select>
+          </div>
+        </div>
+      </form>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="loading" class="loading">Loading rooms...</div>
+
+    <!-- Error Message -->
+    <div *ngIf="errorMessage" class="error-alert">{{ errorMessage }}</div>
+
+    <!-- Rooms Grid -->
+    <div *ngIf="!loading && rooms.length > 0" class="rooms-grid">
+      <div *ngFor="let room of rooms" class="room-card">
+        <div class="room-image">
+          <img [src]="getTentImage(room.tentType)" 
+               [alt]="room.tentType + ' Tent'">
+          <div class="room-status" [class.available]="room.availabilityStatus === 'AVAILABLE'">
+            {{ room.availabilityStatus }}
+          </div>
+        </div>
+
+        <div class="room-content">
+          <div class="room-header">
+            <h3>{{ room.tentType }} - Tent {{ room.tentNumber }}</h3>
+            <p class="location-info"><span class="material-icons">location_on</span> {{ room.location || 'Main Area' }}</p>
+            <div class="room-price">
+              <span class="price">₹{{ room.pricePerNight }}</span>
+              <span class="per-night">/night</span>
+            </div>
+          </div>
+
+          <div class="room-details">
+            <div class="detail-item">
+              <span class="icon"><span class="material-icons">people</span></span>
+              <span>Max {{ room.maxOccupancy }} guests</span>
+            </div>
+          </div>
+
+          <div class="room-amenities">
+            <span *ngFor="let amenity of getAmenitiesList(room.amenities)" class="amenity-tag">
+              {{ amenity }}
+            </span>
+          </div>
+
+          <div class="room-actions">
+            <button class="btn-secondary" (click)="viewTentDetails(room.tentId)">
+              View Details
+            </button>
+            <button 
+              class="btn-primary" 
+              (click)="bookTent(room.tentId)"
+              [disabled]="room.availabilityStatus !== 'AVAILABLE'"
+            >
+              Book Now
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- No Results -->
+    <div *ngIf="!loading && rooms.length === 0" class="no-results">
+      <div class="no-results-icon"><span class="material-icons">hotel</span></div>
+      <h3>No tents available</h3>
+      <p>Try adjusting your search criteria</p>
+    </div>
+
+    <!-- Pagination -->
+    <div *ngIf="!loading && rooms.length > 0" class="pagination">
+      <button 
+        class="btn-page" 
+        (click)="previousPage()" 
+        [disabled]="currentPage === 0"
+      >
+        ← Previous
+      </button>
+      <span class="page-info">Page {{ currentPage + 1 }} of {{ totalPages }}</span>
+      <button 
+        class="btn-page" 
+        (click)="nextPage()" 
+        [disabled]="currentPage >= totalPages - 1"
+      >
+        Next →
+      </button>
+    </div>
+  </div>
+</div>

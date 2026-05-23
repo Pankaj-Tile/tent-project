@@ -1,0 +1,175 @@
+<app-navbar></app-navbar>
+
+<div class="dashboard-container">
+  <div class="container">
+    <h1>Staff Dashboard</h1>
+    <p class="welcome-text">Welcome, {{ staffUsername }}!</p>
+
+    <div *ngIf="successMessage" class="success-alert">{{ successMessage }}</div>
+    <div *ngIf="errorMessage" class="error-alert">{{ errorMessage }}</div>
+
+    <!-- Statistics Cards -->
+    <div class="stats-grid">
+      <div class="stat-card total">
+        <div class="stat-icon">
+          <span class="material-icons">assignment</span>
+        </div>
+        <div class="stat-content">
+          <h3>Total Assigned</h3>
+          <p class="stat-number">{{ totalAssigned }}</p>
+        </div>
+      </div>
+
+      <div class="stat-card new">
+        <div class="stat-icon">
+          <span class="material-icons">fiber_new</span>
+        </div>
+        <div class="stat-content">
+          <h3>New</h3>
+          <p class="stat-number">{{ newComplaints }}</p>
+        </div>
+      </div>
+
+      <div class="stat-card progress">
+        <div class="stat-icon">
+          <span class="material-icons">hourglass_empty</span>
+        </div>
+        <div class="stat-content">
+          <h3>In Progress</h3>
+          <p class="stat-number">{{ inProgressComplaints }}</p>
+        </div>
+      </div>
+
+      <div class="stat-card resolved">
+        <div class="stat-icon">
+          <span class="material-icons">check_circle</span>
+        </div>
+        <div class="stat-content">
+          <h3>Resolved</h3>
+          <p class="stat-number">{{ resolvedComplaints }}</p>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="loading" class="loading">Loading complaints...</div>
+
+    <div *ngIf="!loading && complaints.length > 0" class="complaints-list">
+      <h2>Assigned Complaints</h2>
+      
+      <div *ngFor="let complaint of complaints" class="complaint-card">
+        <div class="complaint-header">
+          <div>
+            <h3>{{ complaint.title }}</h3>
+            <p class="complaint-id">Complaint #{{ complaint.complaintId }} | Category: {{ complaint.category }}</p>
+          </div>
+          <span class="status-badge" [ngClass]="getStatusClass(complaint.status)">
+            {{ complaint.status }}
+          </span>
+        </div>
+
+        <div class="complaint-details">
+          <div class="detail-row">
+            <span class="label">Customer:</span>
+            <span class="value">{{ complaint.username }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="label">Booking ID:</span>
+            <span class="value">#{{ complaint.bookingId }}</span>
+          </div>
+          <div class="detail-row">
+            <span class="label">Submitted:</span>
+            <span class="value">{{ complaint.submissionDate | date:'dd MMM yyyy, hh:mm a' }}</span>
+          </div>
+          <div *ngIf="complaint.priorityLevel" class="detail-row">
+            <span class="label">Priority:</span>
+            <span class="value priority-badge" [ngClass]="getPriorityClass(complaint.priorityLevel)">
+              {{ complaint.priorityLevel }}
+            </span>
+          </div>
+        </div>
+
+        <div class="complaint-description">
+          <p class="label">Description:</p>
+          <p class="description-text">{{ complaint.description }}</p>
+        </div>
+
+        <div *ngIf="complaint.resolutionNotes" class="resolution-notes">
+          <p class="label">Resolution Notes:</p>
+          <p class="notes-text">{{ complaint.resolutionNotes }}</p>
+        </div>
+
+        <div class="complaint-actions">
+          <button 
+            class="btn-resolve" 
+            (click)="openResolveModal(complaint)"
+            *ngIf="complaint.status !== 'RESOLVED'"
+          >
+            <span class="material-icons">check_circle</span> {{ complaint.status === 'NEW' ? 'Start Working' : 'Resolve Complaint' }}
+          </button>
+          <span *ngIf="complaint.status === 'RESOLVED'" class="resolved-label">
+            <span class="material-icons">check_circle</span> Complaint Resolved
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="!loading && complaints.length === 0" class="no-complaints">
+      <div class="no-complaints-icon">
+        <span class="material-icons">assignment</span>
+      </div>
+      <h3>No complaints assigned</h3>
+      <p>You don't have any complaints assigned to you at the moment</p>
+    </div>
+
+    <div *ngIf="!loading && complaints.length > 0" class="pagination">
+      <button class="btn-page" (click)="previousPage()" [disabled]="currentPage === 0">
+        ← Previous
+      </button>
+      <span class="page-info">Page {{ currentPage + 1 }} of {{ totalPages }}</span>
+      <button class="btn-page" (click)="nextPage()" [disabled]="currentPage >= totalPages - 1">
+        Next →
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Resolve Complaint Modal -->
+<div *ngIf="showResolveModal" class="modal-overlay" (click)="closeResolveModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Resolve Complaint</h2>
+      <button class="close-btn" (click)="closeResolveModal()">×</button>
+    </div>
+    
+    <div class="modal-body" *ngIf="selectedComplaint">
+      <div class="complaint-summary">
+        <h3>{{ selectedComplaint.title }}</h3>
+        <p class="complaint-desc">{{ selectedComplaint.description }}</p>
+      </div>
+
+      <div class="form-group">
+        <label>Resolution Notes<span class="required">*</span></label>
+        <textarea 
+          [(ngModel)]="resolutionNotes" 
+          class="form-control"
+          rows="6"
+          placeholder="Enter detailed resolution notes..."
+        ></textarea>
+      </div>
+    </div>
+
+    <div class="modal-actions">
+      <button type="button" class="btn-cancel" (click)="closeResolveModal()">
+        Cancel
+      </button>
+      <button 
+        type="button" 
+        class="btn-submit" 
+        (click)="resolveComplaint()" 
+        [disabled]="!resolutionNotes.trim() || loading"
+      >
+        {{ loading ? 'Resolving...' : 'Mark as Resolved' }}
+      </button>
+    </div>
+  </div>
+</div>

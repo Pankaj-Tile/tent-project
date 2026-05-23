@@ -1,0 +1,140 @@
+<app-navbar></app-navbar>
+
+<div class="tent-details-container">
+  <div class="container">
+    <div *ngIf="loading" class="loading">Loading tent details...</div>
+    <div *ngIf="errorMessage" class="error-alert">{{ errorMessage }}</div>
+
+    <div *ngIf="room && !loading" class="tent-details-content">
+      <!-- Header -->
+      <div class="tent-header">
+        <div>
+          <h1>{{ room.tentType }} - Tent {{ room.tentNumber }}</h1>
+          <p class="location-info"><span class="material-icons">location_on</span> {{ room.location || 'Main Area' }}</p>
+        </div>
+      </div>
+
+      <!-- Image Gallery -->
+      <div class="image-gallery">
+        <div class="main-image">
+          <img [src]="tentImages[selectedImageIndex]" [alt]="room.tentType">
+        </div>
+        <div class="thumbnail-images">
+          <div 
+            *ngFor="let image of tentImages; let i = index" 
+            class="thumbnail"
+            [class.active]="i === selectedImageIndex"
+            (click)="selectImage(i)"
+          >
+            <img [src]="image" [alt]="'Tent view ' + (i + 1)">
+          </div>
+        </div>
+      </div>
+
+      <!-- Tent Info Grid -->
+      <div class="tent-info-grid">
+        <!-- About Section -->
+        <div class="info-section">
+          <h2>About</h2>
+          <p>
+            Experience luxury and comfort in our {{ room.tentType }} tent. 
+            This beautifully appointed tent features modern amenities and elegant decor, 
+            perfect for both business and leisure travelers. Enjoy stunning views and 
+            exceptional service during your stay.
+          </p>
+          <p>
+            Our {{ room.tentType }} tents are designed with your comfort in mind, 
+            featuring premium bedding, spacious layouts, and all the amenities you need 
+            for a memorable stay.
+          </p>
+        </div>
+
+        <!-- Reservation Details Card -->
+        <div class="reservation-card">
+          <h2>Price Calculator</h2>
+          
+          <div class="price-section">
+            <span class="price">₹{{ room.pricePerNight }}</span>
+            <span class="per-night">/ per night</span>
+          </div>
+
+          <form [formGroup]="priceCalculatorForm" class="calculator-form">
+            <div class="date-fields">
+              <div class="date-field">
+                <label>Check-in</label>
+                <app-custom-datepicker
+                  formControlName="checkIn"
+                  [minDate]="minDate"
+                  [disabledDates]="getDisabledDates()"
+                ></app-custom-datepicker>
+              </div>
+              <div class="date-field">
+                <label>Check-out</label>
+                <app-custom-datepicker
+                  formControlName="checkOut"
+                  [minDate]="minDate"
+                  [disabledDates]="getDisabledDates()"
+                ></app-custom-datepicker>
+              </div>
+            </div>
+
+            
+
+            <button 
+              type="button"
+              class="btn-calculate" 
+              (click)="calculatePrice()"
+              [disabled]="!priceCalculatorForm.valid"
+            >
+              Calculate Price
+            </button>
+          </form>
+
+          <div *ngIf="calculatedPrice !== null" class="price-breakdown">
+            <div class="breakdown-row">
+              <span>Price ({{ numberOfNights }} night{{ numberOfNights > 1 ? 's' : '' }})</span>
+              <span>₹{{ (room.pricePerNight * numberOfNights).toFixed(2) }}</span>
+            </div>
+            <div class="breakdown-row">
+              <span>GST (18%)</span>
+              <span>₹{{ (room.pricePerNight * numberOfNights * 0.18).toFixed(2) }}</span>
+            </div>
+            <div class="breakdown-row total">
+              <span>Total Price</span>
+              <span>₹{{ calculatedPrice.toFixed(2) }}</span>
+            </div>
+          </div>
+
+          <button 
+            class="btn-book-now" 
+            (click)="bookNow()"
+            [disabled]="room.availabilityStatus !== 'AVAILABLE'"
+          >
+            <span class="icon"><span class="material-icons">hotel</span></span>
+            Book This Tent
+          </button>
+
+          <p class="availability-note" *ngIf="room.availabilityStatus === 'AVAILABLE'">
+            <span class="material-icons">check_circle</span> This tent is available for booking
+          </p>
+          <p class="availability-note unavailable" *ngIf="room.availabilityStatus !== 'AVAILABLE'">
+            ✗ This tent is currently unavailable
+          </p>
+        </div>
+      </div>
+
+      <!-- Facilities Section -->
+      <div class="facilities-section">
+        <h2>Facilities</h2>
+        <div class="facilities-grid">
+          <div *ngFor="let amenity of getAmenitiesList(room.amenities)" class="facility-item">
+            <span class="facility-icon">✓</span>
+            <div class="facility-info">
+              <h4>{{ amenity }}</h4>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

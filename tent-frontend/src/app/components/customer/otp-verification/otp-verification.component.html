@@ -1,0 +1,68 @@
+<div class="verify-otp-container">
+  <div class="verify-otp-left">
+    <div class="hero-content">
+      <h1>Secure Your <span class="highlight">Booking</span></h1>
+      <p>One last step to confirm your reservation</p>
+    </div>
+  </div>
+  
+  <div class="verify-otp-right">
+    <div class="verify-otp-form-container">
+      <h2>Payment Verification</h2>
+      <p class="subtitle">Enter the 4-digit OTP to complete your booking</p>
+
+      <div class="otp-info">
+        <p>Available OTPs for testing:</p>
+        <div class="otp-codes">
+          <span class="otp-code">0000</span>
+          <span class="otp-code">1111</span>
+          <span class="otp-code">2222</span>
+        </div>
+      </div>
+
+      <div *ngIf="errorMessage" class="error-message">
+        {{ errorMessage }}
+      </div>
+
+      <form [formGroup]="otpForm" (ngSubmit)="verifyOtp()">
+        <div class="form-group">
+          <label for="otp">Enter OTP<span class="required">*</span></label>
+          <input 
+            type="text"
+            id="otp"
+            formControlName="otp"
+            placeholder="Enter 4-digit OTP"
+            maxlength="4"
+            (input)="onOtpInput($event)"
+            [class.error]="otpForm.get('otp')?.invalid && otpForm.get('otp')?.touched"
+            class="otp-input"
+          />
+          <span 
+            class="error-text" 
+            *ngIf="otpForm.get('otp')?.hasError('required') && otpForm.get('otp')?.touched"
+          >
+            OTP is required
+          </span>
+          <span 
+            class="error-text" 
+            *ngIf="otpForm.get('otp')?.hasError('pattern') && otpForm.get('otp')?.touched"
+          >
+            OTP must be 4 digits
+          </span>
+        </div>
+
+        <button 
+          type="submit" 
+          class="btn-submit"
+          [disabled]="otpForm.invalid || loading"
+        >
+          {{ loading ? 'Verifying...' : 'Verify & Complete Booking' }}
+        </button>
+
+        <div class="form-footer">
+          <p><a (click)="goBack()" class="login-link" style="cursor: pointer;">← Back to Payment</a></p>
+        </div>
+      </form>
+    </div>
+  </div>
+</div>

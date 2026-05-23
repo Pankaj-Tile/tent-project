@@ -1,0 +1,397 @@
+.register-container {
+  display: flex;
+  min-height: 100vh;
+  overflow: hidden;
+}
+
+.register-left {
+  flex: 1;
+  background: linear-gradient(rgba(0, 0, 0, 0.5), rgba(0, 0, 0, 0.5)),
+    url('/assets/images/camping-background.jpg') center/cover no-repeat;
+  background-size: cover;
+  background-position: center;
+  background-attachment: fixed;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  padding: 2rem;
+}
+
+.hero-content {
+  max-width: 500px;
+  
+  h1 {
+    font-size: 3rem;
+    font-weight: 300;
+    margin-bottom: 1rem;
+    line-height: 1.2;
+    
+    .highlight {
+      color: #f59e0b;
+      font-weight: 600;
+    }
+  }
+  
+  p {
+    font-size: 1.1rem;
+    opacity: 0.9;
+  }
+}
+
+.register-right {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: white;
+  padding: 2rem;
+  overflow-y: auto;
+}
+
+.register-form-container {
+  width: 100%;
+  max-width: 450px;
+  
+  h2 {
+    font-size: 2rem;
+    margin-bottom: 2rem;
+    color: #1f2937;
+  }
+}
+
+.form-group {
+  margin-bottom: 1.25rem;
+  
+  label {
+    display: block;
+    margin-bottom: 0.5rem;
+    color: #374151;
+    font-weight: 500;
+    font-size: 0.9rem;
+    
+    .required {
+      color: #ef4444;
+    }
+  }
+  
+  input, textarea, select {
+    width: 100%;
+    padding: 0.75rem;
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    font-size: 0.95rem;
+    transition: border-color 0.3s;
+    
+    &:focus {
+      outline: none;
+      border-color: #000;
+    }
+    
+    &.error {
+      border-color: #ef4444;
+    }
+    
+    &::placeholder {
+      color: #9ca3af;
+    }
+  }
+  
+  textarea {
+    resize: vertical;
+    font-family: inherit;
+  }
+}
+
+.mobile-input {
+  display: flex;
+  gap: 0.5rem;
+  
+  .country-code {
+    flex: 0 0 140px;
+  }
+  
+  input {
+    flex: 1;
+  }
+}
+
+.error-text {
+  display: block;
+  color: #dc2626;
+  font-size: 0.8rem;
+  margin-top: 0.25rem;
+  min-height: 1.2rem;
+}
+
+.success-text {
+  display: block;
+  color: #059669;
+  font-size: 0.8rem;
+  margin-top: 0.25rem;
+  min-height: 1.2rem;
+}
+
+.message-container {
+  min-height: 1.5rem;
+  margin-top: 0.25rem;
+}
+
+.username-input-wrapper {
+  position: relative;
+
+  input {
+    padding-right: 2.5rem;
+
+    &.success {
+      border-color: #059669;
+    }
+  }
+
+  .username-status {
+    position: absolute;
+    right: 0.75rem;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 1.2rem;
+
+    &.success {
+      color: #059669;
+    }
+
+    &.error {
+      color: #dc2626;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid #e5e7eb;
+      border-top-color: #000;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+    }
+  }
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.password-requirements {
+  background: #f9fafb;
+  border-radius: 6px;
+  padding: 0.75rem;
+  margin-top: 0.5rem;
+  border: 1px solid #e5e7eb;
+
+  p {
+    color: #374151;
+    font-size: 0.85rem;
+    font-weight: 500;
+    margin-bottom: 0.5rem;
+  }
+
+  ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+
+    li {
+      color: #6b7280;
+      font-size: 0.8rem;
+      padding: 0.2rem 0;
+      padding-left: 1.25rem;
+      position: relative;
+
+      &::before {
+        content: '○';
+        position: absolute;
+        left: 0;
+        color: #9ca3af;
+      }
+
+      &.valid {
+        color: #059669;
+
+        &::before {
+          content: '✓';
+          color: #059669;
+        }
+      }
+    }
+  }
+}
+
+.error-message {
+  background: #fee2e2;
+  color: #dc2626;
+  padding: 0.75rem;
+  border-radius: 4px;
+  margin-bottom: 1rem;
+  font-size: 0.875rem;
+}
+
+.button-group {
+  display: flex;
+  gap: 1rem;
+  margin-top: 1.5rem;
+}
+
+.btn-register, .btn-reset {
+  flex: 1;
+  padding: 0.875rem;
+  border: none;
+  border-radius: 4px;
+  font-size: 1rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.3s;
+}
+
+.btn-register {
+  background: #000;
+  color: white;
+  
+  &:hover:not(:disabled) {
+    background: #1f2937;
+  }
+  
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+  }
+}
+
+.btn-reset {
+  background: #f3f4f6;
+  color: #374151;
+  
+  &:hover {
+    background: #e5e7eb;
+  }
+}
+
+.form-footer {
+  margin-top: 1.5rem;
+  text-align: center;
+  
+  p {
+    color: #6b7280;
+    font-size: 0.875rem;
+    
+    .login-link {
+      color: #000;
+      text-decoration: none;
+      font-weight: 600;
+      
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+}
+
+.success-container {
+  text-align: center;
+  max-width: 400px;
+  
+  .success-icon {
+    width: 80px;
+    height: 80px;
+    background: #10b981;
+    color: white;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 3rem;
+    margin: 0 auto 1.5rem;
+  }
+  
+  h2 {
+    color: #1f2937;
+    margin-bottom: 1.5rem;
+  }
+  
+  .success-details {
+    background: #f9fafb;
+    padding: 1.5rem;
+    border-radius: 8px;
+    margin-bottom: 2rem;
+    text-align: left;
+    
+    p {
+      margin: 0.75rem 0;
+      color: #374151;
+      
+      strong {
+        color: #1f2937;
+      }
+    }
+  }
+  
+  .btn-login-now {
+    width: 100%;
+    padding: 0.875rem;
+    background: #000;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.3s;
+    
+    &:hover {
+      background: #1f2937;
+    }
+  }
+}
+
+@media (max-width: 768px) {
+  .register-container {
+    flex-direction: column;
+  }
+  
+  .register-left {
+    min-height: 200px;
+    
+    .hero-content h1 {
+      font-size: 2rem;
+    }
+  }
+  
+  .button-group {
+    flex-direction: column;
+  }
+}
+
+
+.phone-input-group {
+  display: flex;
+  gap: 0.5rem;
+
+  .country-code-select {
+    flex: 0 0 180px;
+    padding: 0.75rem;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    font-size: 0.95rem;
+    background: white;
+    cursor: pointer;
+
+    &:focus {
+      outline: none;
+      border-color: #000;
+    }
+  }
+
+  input[type="tel"] {
+    flex: 1;
+    margin: 0;
+  }
+}

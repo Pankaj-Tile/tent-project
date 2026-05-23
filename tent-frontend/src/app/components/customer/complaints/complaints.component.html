@@ -1,0 +1,121 @@
+<app-navbar></app-navbar>
+
+<div class="complaints-container">
+  <div class="container">
+    <div class="page-header">
+      <h1>Complaints</h1>
+      <button class="btn-primary" (click)="showForm = !showForm">
+        {{ showForm ? '❌ Cancel' : '➕ Register Complaint' }}
+      </button>
+    </div>
+
+    <div *ngIf="successMessage" class="success-alert">{{ successMessage }}</div>
+    <div *ngIf="errorMessage" class="error-alert">{{ errorMessage }}</div>
+
+    <!-- Complaint Form -->
+    <div *ngIf="showForm" class="complaint-form-card">
+      <h2>Register New Complaint</h2>
+      
+      <form [formGroup]="complaintForm" (ngSubmit)="submitComplaint()">
+        <div class="form-group">
+          <label>Booking ID<span class="required">*</span></label>
+          <select formControlName="bookingId">
+            <option value="">Select Booking</option>
+            <option *ngFor="let booking of myBookings" [value]="booking.bookingId">
+              Booking #{{ booking.bookingId }} - {{ booking.tentType }} ({{ booking.status }})
+            </option>
+          </select>
+          <small *ngIf="myBookings.length === 0" class="text-warning">
+            No eligible bookings found. You can only raise complaints for bookings that are CHECKED_IN, CHECKED_OUT, or CANCELLED.
+          </small>
+        </div>
+
+        <div class="form-group">
+          <label>Category<span class="required">*</span></label>
+          <select formControlName="category">
+            <option value="">Select Category</option>
+            <option *ngFor="let cat of categories" [value]="cat">{{ cat }}</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label>Title<span class="required">*</span></label>
+          <input type="text" formControlName="title" placeholder="Brief summary (min 10 characters)" />
+        </div>
+
+        <div class="form-group">
+          <label>Description<span class="required">*</span></label>
+          <textarea formControlName="description" rows="5" placeholder="Detailed description (min 20 characters)"></textarea>
+        </div>
+
+        <button type="submit" class="btn-submit" [disabled]="complaintForm.invalid || loading">
+          {{ loading ? 'Submitting...' : 'Submit Complaint' }}
+        </button>
+      </form>
+    </div>
+
+    <!-- Complaints List -->
+    <div class="complaints-list">
+      <h2>My Complaints</h2>
+      
+      <div *ngIf="loading" class="loading">Loading complaints...</div>
+
+      <div *ngIf="!loading && complaints.length > 0">
+        <div *ngFor="let complaint of complaints" class="complaint-card">
+          <div class="complaint-header">
+            <div>
+              <h3>{{ complaint.title }}</h3>
+              <p class="complaint-id">Complaint ID: #{{ complaint.complaintId }}</p>
+            </div>
+            <span class="status-badge" [ngClass]="getStatusClass(complaint.status)">
+              {{ complaint.status }}
+            </span>
+          </div>
+
+          <div class="complaint-details">
+            <div class="detail-row">
+              <span class="label">Category:</span>
+              <span class="value">{{ complaint.category }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">Booking ID:</span>
+              <span class="value">#{{ complaint.bookingId }}</span>
+            </div>
+            <div class="detail-row">
+              <span class="label">Submitted:</span>
+              <span class="value">{{ complaint.submissionDate | date:'dd MMM yyyy' }}</span>
+            </div>
+            <div *ngIf="complaint.assignedStaffName" class="detail-row">
+              <span class="label">Assigned To:</span>
+              <span class="value">{{ complaint.assignedStaffName }}</span>
+            </div>
+          </div>
+
+          <div class="complaint-description">
+            <p>{{ complaint.description }}</p>
+          </div>
+
+          <div *ngIf="complaint.resolutionNotes" class="resolution-notes">
+            <h4>Resolution Notes:</h4>
+            <p>{{ complaint.resolutionNotes }}</p>
+          </div>
+
+          <div class="complaint-actions" *ngIf="complaint.status === 'RESOLVED'">
+            <button class="btn-secondary" (click)="confirmResolution(complaint.complaintId)">
+              ✓ Confirm Resolution
+            </button>
+            <button class="btn-danger" (click)="reopenComplaint(complaint.complaintId)">
+              ↻ Reopen Complaint
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div *ngIf="!loading && complaints.length === 0" class="no-complaints">
+        <div class="no-complaints-icon">📝</div>
+        <h3>No complaints found</h3>
+        <p>You haven't registered any complaints yet</p>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,206 @@
+<app-navbar></app-navbar>
+
+<div class="reschedule-container">
+  <div class="container">
+    <div class="page-header">
+      <button class="btn-back" (click)="cancel()">
+        <span class="material-icons">arrow_back</span> Back to My Bookings
+      </button>
+      <h1>Reschedule Booking</h1>
+    </div>
+
+    <div *ngIf="successMessage" class="success-alert">{{ successMessage }}</div>
+    <div *ngIf="errorMessage" class="error-alert">{{ errorMessage }}</div>
+
+    <div *ngIf="loading" class="loading">Loading booking details...</div>
+
+    <div *ngIf="!loading && booking" class="content-grid">
+      <!-- Current Booking Card -->
+      <div class="booking-card">
+        <div class="booking-image">
+          <img [src]="getTentImage(booking.tentType)" [alt]="booking.tentType + ' Tent'" />
+          <div class="room-type-badge">{{ booking.tentType }}</div>
+        </div>
+
+        <div class="booking-content">
+          <h3>Current Booking Details</h3>
+          
+          <div class="booking-details">
+            <div class="detail-item">
+              <span class="icon"><span class="material-icons">confirmation_number</span></span>
+              <div>
+                <p class="label">Booking ID</p>
+                <p class="value">#{{ booking.bookingId }}</p>
+              </div>
+            </div>
+
+            <div class="detail-item">
+              <span class="icon"><span class="material-icons">meeting_room</span></span>
+              <div>
+                <p class="label">Room</p>
+                <p class="value">{{ booking.tentType }} - {{ booking.tentNumber }}</p>
+              </div>
+            </div>
+
+            <div class="detail-item">
+              <span class="icon"><span class="material-icons">event</span></span>
+              <div>
+                <p class="label">Check-in</p>
+                <p class="value">{{ booking.checkInDate | date:'dd MMM yyyy' }}</p>
+              </div>
+            </div>
+
+            <div class="detail-item">
+              <span class="icon"><span class="material-icons">event</span></span>
+              <div>
+                <p class="label">Check-out</p>
+                <p class="value">{{ booking.checkOutDate | date:'dd MMM yyyy' }}</p>
+              </div>
+            </div>
+
+            <div class="detail-item">
+              <span class="icon"><span class="material-icons">people</span></span>
+              <div>
+                <p class="label">Guests</p>
+                <p class="value">{{ booking.adults }} Adults, {{ booking.children }} Children</p>
+              </div>
+            </div>
+
+            <div class="detail-item">
+              <span class="icon"><span class="material-icons">payments</span></span>
+              <div>
+                <p class="label">Current Cost</p>
+                <p class="value">₹{{ booking.totalCost.toFixed(2) }}</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Reschedule Form Card -->
+      <div class="form-card">
+        <h3>Select New Dates</h3>
+        <p class="info-text">
+          <span class="material-icons">info</span>
+          Your current booking dates are available. Other guests' bookings are blocked.
+        </p>
+
+        <form [formGroup]="rescheduleForm" (ngSubmit)="onSubmit()">
+          <div class="form-group">
+            <label>Check-in Date<span class="required">*</span></label>
+            <app-custom-datepicker 
+              formControlName="checkIn" 
+              [minDate]="minDate"
+              [maxDate]="maxDate"
+              [disabledDates]="roomDisabledDatesCheckIn"
+            ></app-custom-datepicker>
+          </div>
+
+          <div class="form-group">
+            <label>Check-out Date<span class="required">*</span></label>
+            <app-custom-datepicker 
+              formControlName="checkOut" 
+              [minDate]="minDate"
+              [maxDate]="maxDate"
+              [disabledDates]="roomDisabledDatesCheckOut"
+            ></app-custom-datepicker>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label>Adults<span class="required">*</span></label>
+              <input type="number" formControlName="adults" min="1" class="form-control" />
+            </div>
+
+            <div class="form-group">
+              <label>Children</label>
+              <input type="number" formControlName="children" min="0" class="form-control" />
+            </div>
+          </div>
+
+          <!-- Pricing Details -->
+          <div *ngIf="showPricingDetails" class="pricing-card">
+            <h4>Price Breakdown</h4>
+            
+            <div class="pricing-row">
+              <span>Already Paid:</span>
+              <span class="highlight-paid">₹{{ oldCost.toFixed(2) }}</span>
+            </div>
+            
+            <div class="divider"></div>
+            
+            <div *ngIf="extraAmount > 0">
+              <!-- Increased Days -->
+              <div class="pricing-row">
+                <span>New Duration:</span>
+                <span>{{ nights }} nights</span>
+              </div>
+              <div class="pricing-row">
+                <span>Extra Nights:</span>
+                <span>{{ extraNights }} nights</span>
+              </div>
+              <div class="pricing-row">
+                <span>Price per Night:</span>
+                <span>₹{{ pricePerNight.toFixed(2) }}</span>
+              </div>
+              <div class="pricing-row">
+                <span>Extra Base Price:</span>
+                <span>₹{{ (extraNights * pricePerNight).toFixed(2) }}</span>
+              </div>
+              <div class="pricing-row">
+                <span>GST (18%) on Extra:</span>
+                <span>₹{{ ((extraNights * pricePerNight) * 0.18).toFixed(2) }}</span>
+              </div>
+              <div class="pricing-row total extra">
+                <span>Extra Amount to Pay:</span>
+                <span>₹{{ extraAmount.toFixed(2) }}</span>
+              </div>
+              <div class="pricing-row grand-total">
+                <span>New Total Amount:</span>
+                <span>₹{{ newCost.toFixed(2) }}</span>
+              </div>
+            </div>
+            
+            <div *ngIf="extraAmount <= 0">
+              <!-- Reduced or Same Days -->
+              <div class="pricing-row">
+                <span>New Duration:</span>
+                <span>{{ nights }} nights</span>
+              </div>
+              <div class="pricing-row">
+                <span>New Calculated Cost:</span>
+                <span>₹{{ newCost.toFixed(2) }}</span>
+              </div>
+              <div class="pricing-row difference" [class.refund]="extraAmount < 0" [class.same]="extraAmount === 0">
+                <span>{{ extraAmount < 0 ? 'Refund Amount:' : 'No Change:' }}</span>
+                <span>₹{{ Math.abs(extraAmount).toFixed(2) }}</span>
+              </div>
+            </div>
+
+            <div *ngIf="extraAmount > 0" class="payment-notice warning">
+              <span class="material-icons">payment</span>
+              <p>You will need to pay an additional ₹{{ extraAmount.toFixed(2) }} for the extra nights.</p>
+            </div>
+
+            <div *ngIf="extraAmount < 0" class="payment-notice success">
+              <span class="material-icons">account_balance_wallet</span>
+              <p>You will receive a refund of ₹{{ Math.abs(extraAmount).toFixed(2) }} for the reduced booking duration.</p>
+            </div>
+
+            <div *ngIf="extraAmount === 0" class="payment-notice success">
+              <span class="material-icons">check_circle</span>
+              <p>No additional payment required.</p>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn-cancel" (click)="cancel()">Cancel</button>
+            <button type="submit" class="btn-submit" [disabled]="rescheduleForm.invalid || loading">
+              {{ loading ? 'Processing...' : (extraAmount > 0 ? 'Proceed to Payment' : 'Confirm Reschedule') }}
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>

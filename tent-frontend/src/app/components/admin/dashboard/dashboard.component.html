@@ -1,0 +1,297 @@
+<app-navbar></app-navbar>
+
+<div class="dashboard-container">
+  <div class="container">
+    <h1>Admin Dashboard</h1>
+
+    <div *ngIf="loading" class="loading">Loading dashboard...</div>
+    <div *ngIf="errorMessage" class="error-alert">{{ errorMessage }}</div>
+
+    <div *ngIf="dashboard && !loading">
+      <!-- Stats Cards -->
+      <div class="dashboard-grid">
+        <!-- Room Stats -->
+        <div class="stat-card">
+          <div class="stat-icon rooms"><span class="material-icons">hotel</span></div>
+          <div class="stat-content">
+            <h3>Total Tents</h3>
+            <p class="stat-number">{{ dashboard.totalTents }}</p>
+            <div class="stat-details">
+              <span>Available: {{ dashboard.totalTents - dashboard.occupiedTents }}</span>
+              <span>Occupied: {{ dashboard.occupiedTents }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Booking Stats -->
+        <div class="stat-card">
+          <div class="stat-icon bookings"><span class="material-icons">event_note</span></div>
+          <div class="stat-content">
+            <h3>Total Bookings</h3>
+            <p class="stat-number">{{ dashboard.totalBookings }}</p>
+            <div class="stat-details">
+              <span>Today: {{ dashboard.totalBookingsToday }}</span>
+              <span>This Week: {{ dashboard.weeklyBookings }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- User Stats -->
+        <div class="stat-card">
+          <div class="stat-icon users"><span class="material-icons">people</span></div>
+          <div class="stat-content">
+            <h3>Total Users</h3>
+            <p class="stat-number">{{ dashboard.totalUsers }}</p>
+            <div class="stat-details">
+              <span>Active: {{ dashboard.activeUsers }}</span>
+              <span>Inactive: {{ dashboard.inactiveUsers }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Revenue Stats -->
+        <div class="stat-card">
+          <div class="stat-icon revenue">₹</div>
+          <div class="stat-content">
+            <h3>Total Revenue</h3>
+            <p class="stat-number">₹{{ dashboard.totalRevenue.toFixed(2) }}</p>
+            <div class="stat-details">
+              <span>Today: ₹{{ dashboard.todayRevenue.toFixed(2) }}</span>
+              <span>This Month: ₹{{ dashboard.monthlyRevenue.toFixed(2) }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Complaint Stats -->
+        <div class="stat-card">
+          <div class="stat-icon complaints">📢</div>
+          <div class="stat-content">
+            <h3>Complaints</h3>
+            <div class="stat-details">
+              <span>Open: {{ dashboard.openComplaints }}</span>
+              <span>Resolved: {{ dashboard.resolvedComplaints }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Charts Section -->
+      <div class="charts-section">
+        <h2>Reports & Analytics</h2>
+
+        <!-- Bookings Analytics -->
+        <div class="chart-container">
+          <h3><span class="material-icons">bar_chart</span> Bookings Overview</h3>
+          <div class="chart-bars">
+            <div class="bar-group">
+              <div class="bar-label">Today</div>
+              <div class="bar-wrapper">
+                <div 
+                  class="bar bar-today" 
+                  [style.height.%]="getPercentage(dashboard.totalBookingsToday, dashboard.totalBookings)"
+                >
+                  <span class="bar-value">{{ dashboard.totalBookingsToday }}</span>
+                </div>
+              </div>
+            </div>
+            <div class="bar-group">
+              <div class="bar-label">This Week</div>
+              <div class="bar-wrapper">
+                <div 
+                  class="bar bar-week" 
+                  [style.height.%]="getPercentage(dashboard.weeklyBookings, dashboard.totalBookings)"
+                >
+                  <span class="bar-value">{{ dashboard.weeklyBookings }}</span>
+                </div>
+              </div>
+            </div>
+            <div class="bar-group">
+              <div class="bar-label">Total</div>
+              <div class="bar-wrapper">
+                <div class="bar bar-total" style="height: 100%">
+                  <span class="bar-value">{{ dashboard.totalBookings }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Revenue Analytics -->
+        <div class="chart-container">
+          <h3><span class="material-icons">payments</span> Revenue Overview</h3>
+          <div class="chart-bars">
+            <div class="bar-group">
+              <div class="bar-label">Today</div>
+              <div class="bar-wrapper">
+                <div 
+                  class="bar bar-revenue-today" 
+                  [style.height.%]="getPercentage(dashboard.todayRevenue, dashboard.totalRevenue)"
+                >
+                  <span class="bar-value">₹{{ dashboard.todayRevenue.toFixed(0) }}</span>
+                </div>
+              </div>
+            </div>
+            <div class="bar-group">
+              <div class="bar-label">This Week</div>
+              <div class="bar-wrapper">
+                <div 
+                  class="bar bar-revenue-week" 
+                  [style.height.%]="getPercentage(dashboard.weeklyRevenue, dashboard.totalRevenue)"
+                >
+                  <span class="bar-value">₹{{ dashboard.weeklyRevenue.toFixed(0) }}</span>
+                </div>
+              </div>
+            </div>
+            <div class="bar-group">
+              <div class="bar-label">This Month</div>
+              <div class="bar-wrapper">
+                <div 
+                  class="bar bar-revenue-month" 
+                  [style.height.%]="getPercentage(dashboard.monthlyRevenue, dashboard.totalRevenue)"
+                >
+                  <span class="bar-value">₹{{ dashboard.monthlyRevenue.toFixed(0) }}</span>
+                </div>
+              </div>
+            </div>
+            <div class="bar-group">
+              <div class="bar-label">Total</div>
+              <div class="bar-wrapper">
+                <div class="bar bar-revenue-total" style="height: 100%">
+                  <span class="bar-value">₹{{ dashboard.totalRevenue.toFixed(0) }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Room Availability -->
+        <div class="chart-container">
+          <h3><span class="material-icons">meeting_room</span> Room Availability</h3>
+          <div class="progress-stats">
+            <div class="progress-item">
+              <div class="progress-header">
+                <span>Available Tents</span>
+                <span class="progress-value">{{ dashboard.totalTents - dashboard.occupiedTents }} / {{ dashboard.totalTents }}</span>
+              </div>
+              <div class="progress-bar">
+                <div 
+                  class="progress-fill available" 
+                  [style.width.%]="getPercentage(dashboard.totalTents - dashboard.occupiedTents, dashboard.totalTents)"
+                ></div>
+              </div>
+            </div>
+            <div class="progress-item">
+              <div class="progress-header">
+                <span>Occupied Tents</span>
+                <span class="progress-value">{{ dashboard.occupiedTents }} / {{ dashboard.totalTents }}</span>
+              </div>
+              <div class="progress-bar">
+                <div 
+                  class="progress-fill occupied" 
+                  [style.width.%]="getPercentage(dashboard.occupiedTents, dashboard.totalTents)"
+                ></div>
+              </div>
+            </div>
+            <div class="progress-item">
+              <div class="progress-header">
+                <span>Occupancy Rate</span>
+                <span class="progress-value">{{ getPercentage(dashboard.occupiedTents, dashboard.totalTents).toFixed(1) }}%</span>
+              </div>
+              <div class="progress-bar">
+                <div 
+                  class="progress-fill occupancy" 
+                  [style.width.%]="getPercentage(dashboard.occupiedTents, dashboard.totalTents)"
+                ></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- User Analytics -->
+        <div class="chart-container">
+          <h3><span class="material-icons">group</span> User Statistics by Role</h3>
+          <div class="chart-bars">
+            <div class="bar-group">
+              <div class="bar-label">Customers</div>
+              <div class="bar-wrapper">
+                <div 
+                  class="bar bar-customers" 
+                  [style.height.%]="getPercentage(dashboard.customerCount, dashboard.totalUsers)"
+                >
+                  <span class="bar-value">{{ dashboard.customerCount }}</span>
+                </div>
+              </div>
+            </div>
+            <div class="bar-group">
+              <div class="bar-label">Staff</div>
+              <div class="bar-wrapper">
+                <div 
+                  class="bar bar-staff" 
+                  [style.height.%]="getPercentage(dashboard.staffCount, dashboard.totalUsers)"
+                >
+                  <span class="bar-value">{{ dashboard.staffCount }}</span>
+                </div>
+              </div>
+            </div>
+            <div class="bar-group">
+              <div class="bar-label">Admins</div>
+              <div class="bar-wrapper">
+                <div 
+                  class="bar bar-admins" 
+                  [style.height.%]="getPercentage(dashboard.adminCount, dashboard.totalUsers)"
+                >
+                  <span class="bar-value">{{ dashboard.adminCount }}</span>
+                </div>
+              </div>
+            </div>
+            <div class="bar-group">
+              <div class="bar-label">Total</div>
+              <div class="bar-wrapper">
+                <div class="bar bar-total" style="height: 100%">
+                  <span class="bar-value">{{ dashboard.totalUsers }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- User Status Analytics -->
+        <div class="chart-container">
+          <h3><span class="material-icons">person</span> User Statistics by Status</h3>
+          <div class="chart-bars three-bars">
+            <div class="bar-group">
+              <div class="bar-label">Active</div>
+              <div class="bar-wrapper">
+                <div 
+                  class="bar bar-active" 
+                  [style.height.%]="getPercentage(dashboard.activeUsers, dashboard.totalUsers)"
+                >
+                  <span class="bar-value">{{ dashboard.activeUsers }}</span>
+                </div>
+              </div>
+            </div>
+            <div class="bar-group">
+              <div class="bar-label">Inactive</div>
+              <div class="bar-wrapper">
+                <div 
+                  class="bar bar-inactive" 
+                  [style.height.%]="getPercentage(dashboard.inactiveUsers, dashboard.totalUsers)"
+                >
+                  <span class="bar-value">{{ dashboard.inactiveUsers }}</span>
+                </div>
+              </div>
+            </div>
+            <div class="bar-group">
+              <div class="bar-label">Total</div>
+              <div class="bar-wrapper">
+                <div class="bar bar-total" style="height: 100%">
+                  <span class="bar-value">{{ dashboard.totalUsers }}</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,132 @@
+<app-navbar></app-navbar>
+
+<div class="invoices-container">
+  <div class="container">
+    <div class="page-header">
+      <h1>Invoice Management</h1>
+    </div>
+
+    <div *ngIf="successMessage" class="success-alert">{{ successMessage }}</div>
+    <div *ngIf="errorMessage" class="error-alert">{{ errorMessage }}</div>
+
+    <!-- Search Section -->
+    <div class="search-section">
+      <form [formGroup]="searchForm" (ngSubmit)="searchInvoices()">
+        <div class="search-controls">
+          <select formControlName="searchType" class="search-type">
+            <option value="all">All Invoices</option>
+            <option value="invoiceNumber">Invoice Number</option>
+            <option value="username">Username</option>
+            <option value="bookingId">Booking ID</option>
+          </select>
+          <input 
+            type="text" 
+            formControlName="searchValue" 
+            placeholder="Enter search value..."
+            class="search-input"
+            [disabled]="searchForm.get('searchType')?.value === 'all'"
+          />
+          <button type="submit" class="btn-search" [disabled]="searchForm.get('searchType')?.value === 'all'">
+            <span class="material-icons">search</span> Search
+          </button>
+          <button type="button" class="btn-clear" (click)="clearSearch()">
+            ✕ Clear
+          </button>
+        </div>
+      </form>
+    </div>
+
+    <div *ngIf="loading" class="loading">Loading invoices...</div>
+
+    <div *ngIf="!loading && invoices.length > 0" class="invoices-table">
+      <table>
+        <thead>
+          <tr>
+            <th>Invoice ID</th>
+            <th>Invoice Number</th>
+            <th>Booking ID</th>
+            <th>Customer</th>
+            <th>Room</th>
+            <th>Taxes</th>
+            <th>Total Amount</th>
+            <th>Invoice Date</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let invoice of invoices">
+            <td>#{{ invoice.invoiceId }}</td>
+            <td>{{ invoice.invoiceNumber }}</td>
+            <td>#{{ invoice.bookingResponse.bookingId }}</td>
+            <td>{{ invoice.username }}</td>
+            <td>{{ invoice.tentNumber }}</td>
+            <td>₹{{ invoice.taxes.toFixed(2) }}</td>
+            <td class="total-amount">₹{{ invoice.totalAmount.toFixed(2) }}</td>
+            <td>{{ invoice.invoiceDate | date:'dd MMM yyyy' }}</td>
+            <td class="actions">
+              <button class="btn-edit" (click)="openEditModal(invoice)" title="Edit">
+                <span class="material-icons">edit</span>
+              </button>
+              <button class="btn-download" (click)="downloadInvoice(invoice)" title="Download">
+                📄
+              </button>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div *ngIf="!loading && invoices.length === 0" class="no-invoices">
+      <div class="no-invoices-icon">📄</div>
+      <h3>No invoices found</h3>
+      <p>There are no invoices to display</p>
+    </div>
+
+    <div *ngIf="!loading && invoices.length > 0" class="pagination">
+      <button class="btn-page" (click)="previousPage()" [disabled]="currentPage === 0">
+        ← Previous
+      </button>
+      <span class="page-info">Page {{ currentPage + 1 }} of {{ totalPages }}</span>
+      <button class="btn-page" (click)="nextPage()" [disabled]="currentPage >= totalPages - 1">
+        Next →
+      </button>
+    </div>
+  </div>
+</div>
+
+<!-- Edit Invoice Modal -->
+<div class="modal-overlay" *ngIf="showEditModal" (click)="closeEditModal()">
+  <div class="modal-content" (click)="$event.stopPropagation()">
+    <div class="modal-header">
+      <h2>Edit Invoice</h2>
+      <button class="btn-close" (click)="closeEditModal()">✕</button>
+    </div>
+
+    <div *ngIf="editingInvoice" class="invoice-info">
+      <p><strong>Invoice Number:</strong> {{ editingInvoice.invoiceNumber }}</p>
+      <p><strong>Customer:</strong> {{ editingInvoice.username }}</p>
+      <p><strong>Room:</strong> {{ editingInvoice.tentNumber }}</p>
+    </div>
+
+    <form [formGroup]="editForm" (ngSubmit)="saveInvoice()">
+      <div class="form-group">
+        <label>Total Amount (₹)<span class="required">*</span></label>
+        <input type="number" formControlName="totalAmount" step="0.01" min="0" />
+        <small>Total amount including 18% GST</small>
+      </div>
+
+      <div class="form-group">
+        <label>Taxes (₹) - Auto-calculated (18% GST)</label>
+        <input type="number" formControlName="taxes" step="0.01" readonly />
+        <small>Automatically calculated based on total amount</small>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn-cancel" (click)="closeEditModal()">Cancel</button>
+        <button type="submit" class="btn-submit" [disabled]="editForm.invalid || loading">
+          {{ loading ? 'Saving...' : 'Save Changes' }}
+        </button>
+      </div>
+    </form>
+  </div>
+</div>
